@@ -2,6 +2,7 @@ extends Node3D
 
 const CAMERA_SCRIPT = preload("res://scripts/camera_controller.gd")
 const CITY_LIFE_SCRIPT = preload("res://scripts/city_life_builder.gd")
+const CONCRETE_SHADER = preload("res://materials/stylized_concrete.gdshader")
 const BUSINESS_DATA := {
 	"corner_store": {"title":"Corner Store","district":"commercial","position":Vector3(-10,0,2),"color":Color(0.30,0.57,0.78)},
 	"fashion_shop": {"title":"Fashion Boutique","district":"commercial","position":Vector3(10,0,2),"color":Color(0.58,0.34,0.68)},
@@ -44,7 +45,7 @@ func _create_lighting() -> void:
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.light_color = Color("#fff0d6")
-	sun.light_energy = 1.1
+	sun.light_energy = 0.88
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 115.0
 	sun.shadow_bias = 0.045
@@ -64,15 +65,15 @@ func _create_lighting() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#aabecb")
-	environment.ambient_light_energy = 0.72
+	environment.ambient_light_energy = 0.52
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("#b7c9ce")
-	environment.fog_density = 0.0018
+	environment.fog_density = 0.00125
 	environment.fog_sky_affect = 0.35
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.04
-	environment.adjustment_saturation = 1.08
+	environment.adjustment_contrast = 1.12
+	environment.adjustment_saturation = 1.03
 	world_environment.environment = environment
 	add_child(world_environment)
 
@@ -85,9 +86,9 @@ func _create_city_ground() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(240, 240)
 	ground.mesh = plane
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#a9b49b")
-	material.roughness = 1.0
+	var material := ShaderMaterial.new()
+	material.shader = CONCRETE_SHADER
+	material.set_shader_parameter("concrete_color", Color("#a9b49b"))
 	ground.material_override = material
 	ground.position.y = -0.2
 	city_root.add_child(ground)
