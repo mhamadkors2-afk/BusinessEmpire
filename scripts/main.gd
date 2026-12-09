@@ -394,6 +394,17 @@ func _build_staff_tab() -> void:
 			manager.text = "تعيين مدير • " + GameState.format_money(180000)
 			manager.pressed.connect(_hire_manager.bind(business_id))
 			business_panel.add_child(manager)
+		else:
+			var manager_row := HBoxContainer.new()
+			var manager_label := Label.new()
+			manager_label.text = "المدير • راتب " + GameState.format_money(12000) + " / دقيقة"
+			manager_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			manager_row.add_child(manager_label)
+			var dismiss_manager := Button.new()
+			dismiss_manager.text = "إنهاء التعاقد"
+			dismiss_manager.pressed.connect(_fire_manager.bind(business_id))
+			manager_row.add_child(dismiss_manager)
+			business_panel.add_child(manager_row)
 		_add_separator()
 
 func _build_investment_tab() -> void:
@@ -459,6 +470,9 @@ func _hire_manager(business_id: String) -> void:
 
 func _fire_employee(business_id: String, employee_index: int) -> void:
 	_show_notice("تم إنهاء خدمة الموظف" if GameState.fire_employee(business_id, employee_index) else "تعذر إنهاء الخدمة")
+
+func _fire_manager(business_id: String) -> void:
+	_show_notice("تم إنهاء عقد المدير" if GameState.fire_manager(business_id) else "تعذر إنهاء عقد المدير")
 
 func _buy_share(id: String) -> void:
 	_show_notice("تم شراء الحصة" if GameState.buy_investment(id) else "الرصيد غير كافٍ")
