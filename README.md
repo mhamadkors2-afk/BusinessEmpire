@@ -1,6 +1,6 @@
-# إمبراطورية الأعمال | Business Empire
+# Rosy Empire
 
-لعبة محاكاة وإدارة أعمال ثلاثية الأبعاد بنمط Idle، فردية، ومهيأة لأجهزة Android باستخدام Godot 4.4.1.
+A single-player 3D idle business simulation for Android, built with Godot 4.4.1. Supports Arabic and English with an in-game language switch; the selected language is saved locally.
 
 ## الأنظمة الحالية
 - مدينة ثلاثية الأبعاد بأسلوب Stylized مع سبعة أحياء قابلة للفتح.
@@ -13,7 +13,7 @@
 - محفظة استثمار افتراضية وتوزيعات أرباح.
 - مهام ومكافآت وتدرج في مستوى اللاعب.
 - حفظ تلقائي ونسخة احتياطية مع دمج بيانات الحفظ القديمة عند إضافة محتوى جديد.
-- واجهة إدارة عربية باتجاه RTL مع عرض العملة USD أو EUR.
+- واجهة عربية RTL وواجهة إنجليزية LTR مع تبديل فوري للغة وحفظ الاختيار، وعرض العملة USD أو EUR.
 - كاميرا حرة: دوران بالسحب، تحريك، تقريب وإبعاد، وتقريب بإصبعين.
 - حركة مرور ومركبات وعناصر شارع خفيفة محسنة للأجهزة المحمولة.
 
@@ -34,5 +34,10 @@
 ## العملة والحفظ
 USD وEUR وحدات محاسبية داخل اللعبة وليستا أموالاً حقيقية. لا توجد عمليات سحب أو تداول فعلي أو ربط مصرفي. اللعبة فردية وتحفظ التقدم محلياً على الجهاز.
 
-## حالة المشروع
+## Language support
+- Arabic (RTL) and English (LTR).
+- Switch languages using the language button in the main HUD.
+- Language selection is stored in the local save file and restored on the next launch.
+
+## Project status
 هذا إصدار تطوير قابل للتشغيل، وليس إصداراً تجارياً نهائياً بعد. ما زال يلزم استكمال المحتوى والمهام، تحسين واجهات الإدارة، إضافة الأصول الصوتية والفنية النهائية، واختبار الأداء والتوافق على مجموعة من أجهزة Android قبل إصدار الإنتاج.
