@@ -32,6 +32,10 @@ func _run() -> void:
 	_assert_true(state.hire_employee("corner_store", "worker"), "hire worker")
 	_assert_true(state.get_employee_count() == 1, "employee count updates")
 	_assert_true(state.hire_manager("corner_store"), "appoint manager")
+	_assert_true(
+		state.get_business_profit_per_minute("corner_store") == state.get_business_revenue_per_minute("corner_store") - state.get_business_expenses_per_minute("corner_store"),
+		"individual business profit reconciles with revenue and expenses"
+	)
 
 	_assert_true(not state.unlock_district("restaurants") or state.districts.restaurants.unlocked, "district unlock logic")
 	state.cash_cents = 1000000000
