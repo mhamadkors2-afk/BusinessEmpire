@@ -169,6 +169,7 @@ func _create_hud() -> void:
 	hud_layer.name = "HUD"
 	add_child(hud_layer)
 	var root := Control.new()
+	root.name = "HUDRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.theme = _create_ui_theme()
