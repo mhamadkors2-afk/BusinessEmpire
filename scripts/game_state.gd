@@ -123,7 +123,7 @@ func get_business_expenses_per_minute(business_id: String) -> int:
 	if not business.owned:
 		return 0
 	var reduction := 0.0
-	var salaries := 0
+	var salaries := int(employee_roles.get("manager", {}).get("salary", 0)) if bool(business.manager) else 0
 	for role_id in employees_by_business.get(business_id, []):
 		var role: Dictionary = employee_roles.get(role_id, {})
 		reduction += float(role.get("expense_reduction", 0.0))
