@@ -58,6 +58,9 @@ func _run() -> void:
 	state._check_missions()
 	_assert_true(notifications.size() == notification_count, "ready mission notifications do not repeat")
 
+	state.reset_for_tests()
+	for investment_id in state.investments:
+		state.investments[investment_id].shares = 0
 	state.cash_cents = 100
 	state.businesses.corner_store.revenue = 100
 	state.businesses.corner_store.expense = 200
