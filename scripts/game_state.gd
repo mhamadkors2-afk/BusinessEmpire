@@ -236,6 +236,17 @@ func fire_employee(business_id: String, employee_index: int) -> bool:
 	_commit_change("Employee dismissed")
 	return true
 
+func fire_manager(business_id: String) -> bool:
+	if not businesses.has(business_id):
+		return false
+	var business: Dictionary = businesses[business_id]
+	if not bool(business.owned) or not bool(business.manager):
+		return false
+	business.manager = false
+	businesses[business_id] = business
+	_commit_change("Manager dismissed")
+	return true
+
 func unlock_district(district_id: String) -> bool:
 	if not districts.has(district_id):
 		return false
