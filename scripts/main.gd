@@ -110,7 +110,7 @@ func _create_districts() -> void:
 		_create_district(str(spec[0]),str(spec[1]),spec[2],spec[3])
 
 func _create_district(id: String, title: String, origin: Vector3, tint: Color) -> void:
-	var unlocked := GameState.is_district_unlocked(id)
+	var unlocked: bool = GameState.is_district_unlocked(id)
 	var title_label := Label3D.new()
 	title_label.text = title if unlocked else "LOCKED • " + title
 	title_label.font_size = 44
