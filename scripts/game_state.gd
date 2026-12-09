@@ -273,7 +273,7 @@ func claim_mission(mission_id: String) -> bool:
 
 func _mission_condition(mission_id: String) -> bool:
 	match mission_id:
-		"first_purchase": return get_owned_business_count() >= 1
+		"first_purchase": return total_businesses_bought >= 1
 		"three_upgrades": return total_upgrades >= 3
 		"five_employees": return get_employee_count() >= 5
 		"millionaire": return cash_cents >= 100000000
