@@ -136,7 +136,7 @@ func _build_traffic() -> void:
 			car.position = Vector3(-105.0 + float(i) * 39.0, 0.0, lane)
 		else:
 			car.position = Vector3(lane, 0.0, -105.0 + float(i) * 39.0)
-			car.rotation_degrees.y = 90.0
+			car.rotation_degrees.y = -90.0
 		add_child(car)
 		_build_car_model(car, colors[i], i)
 		traffic_cars.append(car)
