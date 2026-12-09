@@ -62,9 +62,13 @@ var missions: Dictionary = {
 	"first_purchase": {"title":"First acquisition","description":"Own your first business.","reward":50000,"completed":false},
 	"three_upgrades": {"title":"Continuous improvement","description":"Purchase three upgrades.","reward":125000,"completed":false},
 	"five_employees": {"title":"Build a team","description":"Hire five employees.","reward":200000,"completed":false},
-	"millionaire": {"title":"Millionaire","description":"Reach $1,000,000 cash.","reward":350000,"completed":false}
+	"millionaire": {"title":"Millionaire","description":"Reach $1,000,000 cash.","reward":350000,"completed":false},
+	"five_businesses": {"title":"Business empire","description":"Own five different businesses.","reward":750000,"completed":false},
+	"district_pioneer": {"title":"District pioneer","description":"Unlock three city districts.","reward":500000,"completed":false},
+	"major_investor": {"title":"Major investor","description":"Own five investment shares.","reward":400000,"completed":false}
 }
 var mission_claimed: Dictionary = {}
+var mission_ready_notified: Dictionary = {}
 var _offline_elapsed: int = 0
 
 func _ready() -> void:
@@ -72,16 +76,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var profit_per_second := float(get_total_profit_per_minute()) / 60.0
-	if profit_per_second > 0.0:
+	if not is_zero_approx(profit_per_second):
 		income_fractional += profit_per_second * delta
-		var earned := int(floor(income_fractional))
-		if earned > 0:
+		var earned := int(floor(income_fractional)) if income_fractional >= 0.0 else int(ceil(income_fractional))
+		if earned != 0:
 			income_fractional -= float(earned)
-			cash_cents += earned
-			lifetime_earnings_cents += earned
+			cash_cents = maxi(0, cash_cents + earned)
+			if earned > 0:
+				lifetime_earnings_cents += earned
 	ui_accumulator += delta
 	if ui_accumulator >= 1.0:
 		ui_accumulator = 0.0
+		_check_missions()
 		state_changed.emit()
 	save_accumulator += delta
 	if save_accumulator >= SAVE_INTERVAL:
@@ -246,6 +252,7 @@ func claim_mission(mission_id: String) -> bool:
 	missions[mission_id] = mission
 	cash_cents += int(mission.reward)
 	mission_claimed[mission_id] = true
+	mission_ready_notified.erase(mission_id)
 	_commit_change("Mission reward claimed")
 	return true
 
@@ -255,12 +262,26 @@ func _mission_condition(mission_id: String) -> bool:
 		"three_upgrades": return total_upgrades >= 3
 		"five_employees": return get_employee_count() >= 5
 		"millionaire": return cash_cents >= 100000000
+		"five_businesses": return get_owned_business_count() >= 5
+		"district_pioneer":
+			var unlocked_count := 0
+			for district_id in districts:
+				if districts[district_id].unlocked:
+					unlocked_count += 1
+			return unlocked_count >= 3
+		"major_investor":
+			var total_shares := 0
+			for investment_id in investments:
+				total_shares += int(investments[investment_id].shares)
+			return total_shares >= 5
 	return false
 
 func _check_missions() -> void:
 	for mission_id in missions:
-		if _mission_condition(mission_id):
-			notification_requested.emit("Mission ready: " + str(missions[mission_id].title))
+		var mission: Dictionary = missions[mission_id]
+		if not bool(mission.get("completed", false)) and _mission_condition(str(mission_id)) and not bool(mission_ready_notified.get(mission_id, false)):
+			mission_ready_notified[mission_id] = true
+			notification_requested.emit("Mission ready: " + str(mission.title))
 
 func format_money(cents: int, currency: String = "") -> String:
 	var code := selected_currency if currency.is_empty() else currency
@@ -352,17 +373,32 @@ func _apply_save(data: Dictionary) -> void:
 	total_upgrades = int(data.get("total_upgrades", 0))
 	prestige_points = int(data.get("prestige_points", 0))
 	if data.get("businesses") is Dictionary:
-		businesses = data.businesses
+		businesses = _merge_saved_dictionary(businesses, data.businesses)
 	if data.get("districts") is Dictionary:
-		districts = data.districts
+		districts = _merge_saved_dictionary(districts, data.districts)
 	if data.get("employees_by_business") is Dictionary:
-		employees_by_business = data.employees_by_business
+		employees_by_business = data.employees_by_business.duplicate(true)
 	if data.get("investments") is Dictionary:
-		investments = data.investments
+		investments = _merge_saved_dictionary(investments, data.investments)
 	if data.get("missions") is Dictionary:
-		missions = data.missions
+		missions = _merge_saved_dictionary(missions, data.missions)
+	mission_ready_notified.clear()
+	_check_missions()
+
+func _merge_saved_dictionary(defaults: Dictionary, saved: Dictionary) -> Dictionary:
+	var merged := defaults.duplicate(true)
+	for key in saved:
+		if merged.has(key) and merged[key] is Dictionary and saved[key] is Dictionary:
+			var item: Dictionary = merged[key].duplicate(true)
+			for field in saved[key]:
+				item[field] = saved[key][field]
+			merged[key] = item
+		else:
+			merged[key] = saved[key]
+	return merged
 
 func reset_for_tests() -> void:
+	mission_ready_notified.clear()
 	cash_cents = 1000000
 	total_upgrades = 0
 	total_businesses_bought = 0
