@@ -91,29 +91,32 @@ func _process(delta: float) -> void:
 func get_total_profit_per_minute() -> int:
 	var total := 0
 	for business_id in businesses:
-		var business: Dictionary = businesses[business_id]
-		if not business.owned:
-			continue
-		var revenue: int = int(business.revenue) * int(business.level)
-		var expense: int = int(business.expense) * int(business.level)
-		var bonus := 0.0
-		var expense_reduction := 0.0
-		var employee_salary := 0
-		for role_id in employees_by_business.get(business_id, []):
-			var role: Dictionary = employee_roles.get(role_id, {})
-			bonus += float(role.get("revenue_bonus", 0.0))
-			expense_reduction += float(role.get("expense_reduction", 0.0))
-			employee_salary += int(role.get("salary", 0))
-		if business.manager:
-			bonus += 0.12
-		revenue = int(float(revenue) * (1.0 + bonus))
-		expense = int(float(expense) * (1.0 - minf(expense_reduction, 0.4)))
-		expense += employee_salary
-		total += revenue - expense
+		total += get_business_profit_per_minute(str(business_id))
 	for investment_id in investments:
 		var investment: Dictionary = investments[investment_id]
 		total += int(float(investment.price) * int(investment.shares) * float(investment.dividend_rate))
 	return total
+
+func get_business_profit_per_minute(business_id: String) -> int:
+	if not businesses.has(business_id):
+		return 0
+	var business: Dictionary = businesses[business_id]
+	if not business.owned:
+		return 0
+	var revenue := int(business.revenue) * int(business.level)
+	var expense := int(business.expense) * int(business.level)
+	var bonus := 0.12 if business.manager else 0.0
+	var expense_reduction := 0.0
+	var employee_salary := 0
+	for role_id in employees_by_business.get(business_id, []):
+		var role: Dictionary = employee_roles.get(role_id, {})
+		bonus += float(role.get("revenue_bonus", 0.0))
+		expense_reduction += float(role.get("expense_reduction", 0.0))
+		employee_salary += int(role.get("salary", 0))
+	revenue = int(float(revenue) * (1.0 + bonus))
+	expense = int(float(expense) * (1.0 - minf(expense_reduction, 0.4)))
+	expense += employee_salary
+	return revenue - expense
 
 func get_total_revenue_per_minute() -> int:
 	var total := 0
