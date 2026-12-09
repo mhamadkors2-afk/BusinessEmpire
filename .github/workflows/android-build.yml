@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android:
     name: Export Android APK
@@ -84,10 +87,12 @@ jobs:
           test -s build/BusinessEmpire.apk
           ls -lh build/BusinessEmpire.apk
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: BusinessEmpire-Android-APK
-          path: build/BusinessEmpire.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          gh release create "android-build-${GITHUB_RUN_NUMBER}" build/BusinessEmpire.apk \\
+            --title "Business Empire Android build ${GITHUB_RUN_NUMBER}" \\
+            --notes "Automated debug APK built from commit ${GITHUB_SHA}. Install on Android ARM64 devices." \\
+            --prerelease
