@@ -39,6 +39,15 @@ func _run() -> void:
 	_assert_true(state.buy_investment("bluechip", 2), "purchase investment shares")
 	_assert_true(int(state.investments.bluechip.shares) == 2, "investment share count updates")
 	_assert_true(state.get_total_profit_per_minute() > 0, "portfolio generates net income")
+	var dividend_total := 0
+	for investment_id in state.investments:
+		var investment: Dictionary = state.investments[investment_id]
+		dividend_total += int(float(investment.price) * int(investment.shares) * float(investment.dividend_rate))
+	_assert_true(
+		state.get_total_profit_per_minute() == state.get_total_revenue_per_minute() - state.get_total_expenses_per_minute() + dividend_total,
+		"dashboard revenue, operating expenses and dividends reconcile"
+	)
+	_assert_true(state.get_total_expenses_per_minute() > 0, "operating expenses are calculated independently of dividends")
 	_assert_true(state.format_money(123456, "USD").begins_with("$"), "USD formatting")
 	_assert_true(state.format_money(123456, "EUR").begins_with("€"), "EUR formatting")
 
