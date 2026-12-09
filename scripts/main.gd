@@ -184,8 +184,10 @@ func _create_hud() -> void:
 	title.add_theme_font_size_override("font_size",22)
 	top_layout.add_child(title)
 	stats_label = Label.new()
+	stats_label.name = "StatsLabel"
 	top_layout.add_child(stats_label)
 	status_label = Label.new()
+	status_label.name = "StatusLabel"
 	status_label.text = "اضغط على مبنى لإدارته • اسحب لتدوير المدينة"
 	top_layout.add_child(status_label)
 	var currency_button := Button.new()
@@ -199,6 +201,7 @@ func _create_hud() -> void:
 	var tab_labels := ["الأعمال", "الأحياء", "الموظفون", "الاستثمارات", "المهام"]
 	for i in range(tab_ids.size()):
 		var button := Button.new()
+		button.name = "Tab_" + tab_ids[i]
 		button.text = tab_labels[i]
 		button.custom_minimum_size = Vector2(118,48)
 		button.pressed.connect(_open_tab.bind(tab_ids[i]))
