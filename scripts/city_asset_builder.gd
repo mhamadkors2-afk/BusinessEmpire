@@ -150,12 +150,7 @@ func build_businesses(root: Node3D, state: Node, data: Dictionary) -> void:
 		_box(building,"Foundation",Vector3(width+0.7,0.45,8),Vector3(0,0.22,0),Color("#777b78"))
 		_box(building,"RoofLip",Vector3(width+0.45,0.35,7.9),Vector3(0,height+0.12,0),Color("#f4e7ca"))
 		var floors := maxi(2,int(height/2.1))
-		for floor_index in range(floors):
-			var y := 1.25+float(floor_index)*(height-1.2)/float(floors)
-			for column in range(3):
-				var x := -width*0.31+float(column)*width*0.31
-				_box(building,"Window_%d_%d"%[floor_index,column],Vector3(1.55,0.95,0.09),Vector3(x,y,3.79),GLASS)
-				_box(building,"Sill_%d_%d"%[floor_index,column],Vector3(1.7,0.12,0.16),Vector3(x,y-0.56,3.82),Color("#f4e7ca"))
+		_add_facade_windows(building, width, height, floors)
 		_box(building,"StorefrontGlass",Vector3(width*0.62,2.1,0.12),Vector3(0,1.55,3.86),Color("#8ec5ce"))
 		_box(building,"EntryDoor",Vector3(1.05,2.15,0.18),Vector3(width*0.29,1.58,3.94),Color("#526b70"))
 		_box(building,"Canopy",Vector3(width+0.5,0.42,1.25),Vector3(0,3,4.35),tint.lightened(0.22))
@@ -233,3 +228,35 @@ func _add_roof_equipment(building: Node3D, id: String, width: float, height: flo
 	elif id in ["software_company","investment_firm"]:
 		_box(building,"RoofHelipad",Vector3(3.2,0.08,3.2),Vector3(0,height+1.5,0),Color("#7e8581"))
 		_box(building,"HelipadMark",Vector3(1.5,0.025,0.22),Vector3(0,height+1.56,0),Color("#f3e7c7"))
+
+func _add_facade_windows(building: Node3D, width: float, height: float, floors: int) -> void:
+	var glass_mesh := BoxMesh.new()
+	glass_mesh.size = Vector3(1.55,0.95,0.09)
+	var glass_instances := MultiMesh.new()
+	glass_instances.transform_format = MultiMesh.TRANSFORM_3D
+	glass_instances.mesh = glass_mesh
+	glass_instances.instance_count = floors * 3
+	var sill_mesh := BoxMesh.new()
+	sill_mesh.size = Vector3(1.7,0.12,0.16)
+	var sill_instances := MultiMesh.new()
+	sill_instances.transform_format = MultiMesh.TRANSFORM_3D
+	sill_instances.mesh = sill_mesh
+	sill_instances.instance_count = floors * 3
+	var index := 0
+	for floor_index in range(floors):
+		var y := 1.25 + float(floor_index) * (height - 1.2) / float(floors)
+		for column in range(3):
+			var x := -width * 0.31 + float(column) * width * 0.31
+			glass_instances.set_instance_transform(index, Transform3D(Basis.IDENTITY, Vector3(x,y,3.79)))
+			sill_instances.set_instance_transform(index, Transform3D(Basis.IDENTITY, Vector3(x,y-0.56,3.82)))
+			index += 1
+	var glass_node := MultiMeshInstance3D.new()
+	glass_node.name = "FacadeWindowBatch"
+	glass_node.multimesh = glass_instances
+	glass_node.material_override = _mat(GLASS,0.24)
+	building.add_child(glass_node)
+	var sill_node := MultiMeshInstance3D.new()
+	sill_node.name = "WindowSillBatch"
+	sill_node.multimesh = sill_instances
+	sill_node.material_override = _mat(Color("#f4e7ca"))
+	building.add_child(sill_node)
