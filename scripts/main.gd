@@ -317,7 +317,16 @@ func _build_business_tab() -> void:
 		title.text = _business_name(str(business_id)) + ("  •  المستوى " + str(b.level) if b.owned else "")
 		row.add_child(title)
 		var detail := Label.new()
-		detail.text = GameState.format_money(GameState.get_business_profit_per_minute(business_id)) + " / دقيقة صافي" if b.owned else "سعر الشراء: " + GameState.format_money(int(b.cost))
+		if b.owned:
+			detail.text = "صافي الربح: %s / دقيقة\nالإيراد: %s • المصروفات: %s\nالموظفون: %d • المدير: %s" % [
+				GameState.format_money(GameState.get_business_profit_per_minute(business_id)),
+				GameState.format_money(GameState.get_business_revenue_per_minute(business_id)),
+				GameState.format_money(GameState.get_business_expenses_per_minute(business_id)),
+				int(b.employees),
+				"مُعيّن" if b.manager else "غير مُعيّن"
+			]
+		else:
+			detail.text = "تكلفة الاستحواذ: " + GameState.format_money(int(b.cost))
 		row.add_child(detail)
 		var action := Button.new()
 		if b.owned:
