@@ -142,18 +142,6 @@ func get_employee_count() -> int:
 		total += employees_by_business[business_id].size()
 	return total
 
-func get_business_profit_per_minute(business_id: String) -> int:
-	if not businesses.has(business_id):
-		return 0
-	var b: Dictionary = businesses[business_id]
-	if not b.owned:
-		return 0
-	var revenue := int(b.revenue) * int(b.level)
-	var expense := int(b.expense) * int(b.level) + int(b.employees) * 1000
-	if b.manager:
-		revenue = int(float(revenue) * 1.12)
-	return revenue - expense
-
 func purchase_business(business_id: String) -> bool:
 	if not businesses.has(business_id):
 		return false
