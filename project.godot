@@ -3,9 +3,9 @@
 config_version=5
 
 [application]
-config/name="إمبراطورية الأعمال | Business Empire"
+config/name="Rosy Empire"
 config/icon="res://assets/business_empire_icon.svg"
-config/description="لعبة محاكاة وإدارة أعمال ثلاثية الأبعاد بنمط Idle"
+config/description="A stylized 3D idle business simulation."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
