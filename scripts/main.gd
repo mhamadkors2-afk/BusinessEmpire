@@ -553,7 +553,7 @@ func _mission_title(id: String) -> String:
 
 func _mission_description(id: String) -> String:
 	return {
-		"first_purchase":"امتلك نشاطاً تجارياً واحداً على الأقل.",
+		"first_purchase":"اشترِ نشاطك التجاري الأول.",
 		"three_upgrades":"نفّذ ثلاث ترقيات للأنشطة التجارية.",
 		"five_employees":"وظّف خمسة أشخاص في شركاتك.",
 		"millionaire":"ارفع رصيدك النقدي إلى مليون دولار.",
