@@ -19,6 +19,7 @@ func _run() -> void:
 	state.reset_for_tests()
 
 	_assert_true(not state._mission_condition("first_purchase"), "first purchase mission is locked before the first acquisition")
+	_assert_true(not state.claim_mission("first_purchase"), "unearned mission rewards cannot be claimed")
 	var starting_cash: int = state.cash_cents
 	_assert_true(state.purchase_business("fashion_shop"), "purchase affordable business")
 	_assert_true(state._mission_condition("first_purchase"), "first purchase mission unlocks after acquiring a business")
