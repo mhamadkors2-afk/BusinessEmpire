@@ -1,0 +1,47 @@
+extends SceneTree
+
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _assert_true(condition: bool, label: String) -> void:
+	if condition:
+		print("PASS: " + label)
+	else:
+		push_error("FAIL: " + label)
+		failures += 1
+
+func _run() -> void:
+	var script := load("res://scripts/game_state.gd") as Script
+	var state := script.new() as Node
+	root.add_child(state)
+	state.reset_for_tests()
+
+	var starting_cash: int = state.cash_cents
+	_assert_true(state.purchase_business("fashion_shop"), "purchase affordable business")
+	_assert_true(state.cash_cents < starting_cash, "purchase deducts cash")
+	_assert_true(not state.purchase_business("fashion_shop"), "cannot purchase same business twice")
+
+	var owned_cash: int = state.cash_cents
+	_assert_true(state.upgrade_business("corner_store"), "upgrade owned business")
+	_assert_true(state.cash_cents < owned_cash, "upgrade deducts cash")
+
+	_assert_true(state.hire_employee("corner_store", "worker"), "hire worker")
+	_assert_true(state.get_employee_count() == 1, "employee count updates")
+	_assert_true(state.hire_manager("corner_store"), "appoint manager")
+
+	_assert_true(not state.unlock_district("restaurants") or state.districts.restaurants.unlocked, "district unlock logic")
+	state.cash_cents = 1000000000
+	_assert_true(state.unlock_district("restaurants"), "unlock district with sufficient funds")
+	_assert_true(state.is_district_unlocked("restaurants"), "district state persists in memory")
+
+	_assert_true(state.buy_investment("bluechip", 2), "purchase investment shares")
+	_assert_true(int(state.investments.bluechip.shares) == 2, "investment share count updates")
+	_assert_true(state.get_total_profit_per_minute() > 0, "portfolio generates net income")
+	_assert_true(state.format_money(123456, "USD").begins_with("$"), "USD formatting")
+	_assert_true(state.format_money(123456, "EUR").begins_with("€"), "EUR formatting")
+
+	state.queue_free()
+	print("ECONOMY TESTS COMPLETED. FAILURES: ", failures)
+	quit(1 if failures > 0 else 0)
