@@ -83,13 +83,13 @@ jobs:
           cp "$HOME/.android/debug.keystore" .ci/debug.keystore
           test -s .ci/debug.keystore
           keytool -list -keystore .ci/debug.keystore -storepass android -alias androiddebugkey
-          godot --headless --verbose --path . --export-debug "Android" build/BusinessEmpire.apk
-          test -s build/BusinessEmpire.apk
-          ls -lh build/BusinessEmpire.apk
+          godot --headless --verbose --path . --export-debug "Android" build/RosyEmpire.apk
+          test -s build/RosyEmpire.apk
+          ls -lh build/RosyEmpire.apk
 
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh --version
-          gh release create "android-build-${GITHUB_RUN_NUMBER}" build/BusinessEmpire.apk --title "Business Empire Android build ${GITHUB_RUN_NUMBER}" --notes "Automated debug APK built from commit ${GITHUB_SHA}. Install on Android ARM64 devices." --prerelease
+          gh release create "android-build-${GITHUB_RUN_NUMBER}" build/RosyEmpire.apk --title "Rosy Empire Android build ${GITHUB_RUN_NUMBER}" --notes "Automated debug APK built from commit ${GITHUB_SHA}. Install on Android ARM64 devices." --prerelease
