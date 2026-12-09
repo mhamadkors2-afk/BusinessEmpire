@@ -169,6 +169,7 @@ func _create_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.theme = _create_ui_theme()
 	hud_layer.add_child(root)
 	var top := PanelContainer.new()
 	top.position = Vector2(16,12)
@@ -228,6 +229,45 @@ func _create_hud() -> void:
 	notice_panel_local.add_child(notice_label)
 	notice_panel = notice_panel_local
 	notice_panel.visible = false
+
+func _create_ui_theme() -> Theme:
+	var theme := Theme.new()
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("#101b25", 0.88)
+	panel_style.border_color = Color("#c8a56a", 0.72)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(10)
+	panel_style.set_content_margin_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.28)
+	panel_style.shadow_size = 7
+	theme.set_stylebox("panel", "PanelContainer", panel_style)
+	var button_normal := StyleBoxFlat.new()
+	button_normal.bg_color = Color("#263b49", 0.96)
+	button_normal.border_color = Color("#8fa5a9", 0.48)
+	button_normal.set_border_width_all(1)
+	button_normal.set_corner_radius_all(7)
+	button_normal.set_content_margin_all(9)
+	var button_hover := StyleBoxFlat.new()
+	button_hover.bg_color = Color("#385566", 0.98)
+	button_hover.border_color = Color("#e0bd7a", 0.95)
+	button_hover.set_border_width_all(1)
+	button_hover.set_corner_radius_all(7)
+	button_hover.set_content_margin_all(9)
+	var button_pressed := StyleBoxFlat.new()
+	button_pressed.bg_color = Color("#9a713c", 1.0)
+	button_pressed.set_corner_radius_all(7)
+	button_pressed.set_content_margin_all(9)
+	theme.set_stylebox("normal", "Button", button_normal)
+	theme.set_stylebox("hover", "Button", button_hover)
+	theme.set_stylebox("pressed", "Button", button_pressed)
+	theme.set_stylebox("focus", "Button", button_hover)
+	theme.set_color("font_color", "Button", Color("#f4f0e7"))
+	theme.set_color("font_hover_color", "Button", Color("#fff4d8"))
+	theme.set_color("font_pressed_color", "Button", Color("#ffffff"))
+	theme.set_color("font_color", "Label", Color("#f2eee4"))
+	theme.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.45))
+	theme.set_constant("separation", "VBoxContainer", 8)
+	return theme
 
 func _toggle_currency() -> void:
 	GameState.set_currency("EUR" if GameState.selected_currency == "USD" else "USD")
