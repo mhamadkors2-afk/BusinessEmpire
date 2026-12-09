@@ -1,0 +1,176 @@
+extends RefCounted
+
+const ROAD := Color("#343d43")
+const GLASS := Color("#91c8d1")
+const TRIM := Color("#f4e7ca")
+const LEAF := Color("#5d936b")
+
+func _mat(c: Color, rough: float = 0.82) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	return m
+
+func _box(p: Node, n: String, s: Vector3, at: Vector3, c: Color) -> MeshInstance3D:
+	var v := MeshInstance3D.new()
+	v.name = n
+	var mesh := BoxMesh.new()
+	mesh.size = s
+	v.mesh = mesh
+	v.material_override = _mat(c)
+	v.position = at
+	p.add_child(v)
+	return v
+
+func _cyl(p: Node, n: String, r: float, h: float, at: Vector3, c: Color) -> MeshInstance3D:
+	var v := MeshInstance3D.new()
+	v.name = n
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = r
+	mesh.bottom_radius = r
+	mesh.height = h
+	mesh.radial_segments = 10
+	v.mesh = mesh
+	v.material_override = _mat(c)
+	v.position = at
+	p.add_child(v)
+	return v
+
+func build_infrastructure(root: Node3D, state: Node) -> void:
+	_build_roads(root)
+	_build_districts(root, state)
+	_build_lamps(root)
+	_build_trees(root)
+	_build_cars(root)
+
+func _build_roads(root: Node3D) -> void:
+	_box(root,"MainRoadH",Vector3(224,0.12,8),Vector3(0,-0.04,0),ROAD)
+	_box(root,"MainRoadV",Vector3(8,0.13,224),Vector3(0,-0.03,0),ROAD)
+	for i in range(-10,11):
+		var d := float(i)*10.0
+		_box(root,"RoadDashH_%d"%i,Vector3(3,0.025,0.16),Vector3(d,0.035,0),Color("#f4df9a"))
+		_box(root,"RoadDashV_%d"%i,Vector3(0.16,0.025,3),Vector3(0,0.04,d),Color("#f4df9a"))
+	for x in [-82.0,-48.0,-18.0,18.0,48.0,82.0]:
+		_box(root,"PavementH_%d"%int(x),Vector3(25,0.22,2.2),Vector3(x,0.02,6.2),Color("#d7d0bc"))
+		_box(root,"PavementH2_%d"%int(x),Vector3(25,0.22,2.2),Vector3(x,0.02,-6.2),Color("#d7d0bc"))
+		_box(root,"PavementV_%d"%int(x),Vector3(2.2,0.22,25),Vector3(6.2,0.02,x),Color("#d7d0bc"))
+		_box(root,"PavementV2_%d"%int(x),Vector3(2.2,0.22,25),Vector3(-6.2,0.02,x),Color("#d7d0bc"))
+
+func _build_districts(root: Node3D, state: Node) -> void:
+	var specs := [
+		["commercial","COMMERCIAL",Vector3(0,0,0),Color("#5d9bb2")],
+		["restaurants","FOOD & LEISURE",Vector3(34,0,0),Color("#d58b54")],
+		["industrial","INDUSTRIAL",Vector3(-34,0,0),Color("#82966b")],
+		["logistics","LOGISTICS",Vector3(-78,0,0),Color("#5eaaa3")],
+		["real_estate","REAL ESTATE",Vector3(78,0,0),Color("#c7a96d")],
+		["technology","TECHNOLOGY",Vector3(0,0,54),Color("#779bc7")],
+		["financial","FINANCIAL",Vector3(0,0,-54),Color("#b49a65")]
+	]
+	for spec in specs:
+		var id := str(spec[0])
+		var origin: Vector3 = spec[2]
+		var unlocked: bool = state.is_district_unlocked(id)
+		var tint: Color = spec[3] if unlocked else Color("#596064")
+		_box(root,"DistrictPad_"+id,Vector3(29,0.28,29),origin+Vector3(0,0.03,0),tint.darkened(0.22))
+		_box(root,"DistrictInset_"+id,Vector3(26,0.08,26),origin+Vector3(0,0.2,0),Color("#c8c3ad") if unlocked else Color("#777b78"))
+		var sign := Label3D.new()
+		sign.name = "DistrictSign_"+id
+		sign.text = str(spec[1]) if unlocked else "LOCKED • "+str(spec[1])
+		sign.font_size = 38
+		sign.position = origin+Vector3(0,10.5,-15)
+		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign.modulate = Color("#fff1d2")
+		root.add_child(sign)
+		for i in range(3):
+			var h := 4.0+float((i*7+id.length()*3)%9)
+			_box(root,"Backdrop_%s_%d"%[id,i],Vector3(5.5,h,5.5),origin+Vector3(float(i-1)*10,h*0.5,-9),tint.lightened(0.2) if unlocked else Color("#62676a"))
+
+func _build_lamps(root: Node3D) -> void:
+	for i in range(8):
+		var x := -70.0+float(i)*20.0
+		_cyl(root,"LampPost_%d"%i,0.11,5,Vector3(x,2.5,8),Color("#59636a"))
+		_box(root,"LampHead_%d"%i,Vector3(0.9,0.18,0.38),Vector3(x,5,8),Color("#f5d994"))
+		_box(root,"BenchSeat_%d"%i,Vector3(2,0.18,0.65),Vector3(x,0.75,11),Color("#8b6445"))
+
+func _build_trees(root: Node3D) -> void:
+	var positions := [Vector3(-92,0,15),Vector3(-62,0,15),Vector3(-28,0,15),Vector3(28,0,15),Vector3(62,0,15),Vector3(92,0,15),Vector3(-92,0,-15),Vector3(-62,0,-15),Vector3(28,0,-15),Vector3(62,0,-15),Vector3(92,0,-15)]
+	for i in range(positions.size()):
+		var p: Vector3 = positions[i]
+		_cyl(root,"TreeTrunk_%d"%i,0.38,2.1,p+Vector3(0,1.05,0),Color("#805b40"))
+		var crown := MeshInstance3D.new()
+		crown.name = "TreeCrown_%d"%i
+		var sphere := SphereMesh.new()
+		sphere.radius = 1.7
+		sphere.height = 3.2
+		crown.mesh = sphere
+		crown.material_override = _mat(LEAF.lightened(float(i%3)*0.08))
+		crown.position = p+Vector3(0,3,0)
+		root.add_child(crown)
+
+func _build_cars(root: Node3D) -> void:
+	var specs := [[Vector3(-23,0.15,2.1),Color("#d96d59"),0.0],[Vector3(18,0.15,-2.1),Color("#e6e1d4"),180.0],[Vector3(57,0.15,2.1),Color("#5d87a8"),0.0],[Vector3(-58,0.15,-2.1),Color("#d5ad55"),180.0]]
+	for i in range(specs.size()):
+		var s: Array = specs[i]
+		var car := Node3D.new()
+		car.name = "ParkedCar_%d"%i
+		car.position = s[0]
+		car.rotation_degrees.y = float(s[2])
+		root.add_child(car)
+		_box(car,"Body",Vector3(3.2,0.85,1.55),Vector3(0,0.8,0),s[1])
+		_box(car,"Cabin",Vector3(1.7,0.72,1.32),Vector3(-0.15,1.48,0),Color("#9fc6cb"))
+		for wx in [-1.0,1.0]:
+			for wz in [-0.88,0.88]:
+				var wheel := _cyl(car,"Wheel",0.38,0.18,Vector3(wx,0.42,wz),Color("#303338"))
+				wheel.rotation_degrees.x = 90
+
+func build_businesses(root: Node3D, state: Node, data: Dictionary) -> void:
+	for id in data:
+		var spec: Dictionary = data[id]
+		var owned: bool = bool(state.businesses[id].owned)
+		var tint: Color = spec.color if owned else spec.color.darkened(0.25)
+		var height := 7.0
+		var width := 8.0
+		if id in ["hotel","software_company","investment_firm"]:
+			height = 12.0
+		if id in ["factory","delivery_company"]:
+			width = 10.0
+		var building := StaticBody3D.new()
+		building.name = "Business_"+id
+		building.set_meta("business_id",id)
+		building.input_ray_pickable = true
+		building.position = spec.position
+		root.add_child(building)
+		_box(building,"Facade",Vector3(width,height,7.5),Vector3(0,height*0.5,0),tint)
+		_box(building,"Foundation",Vector3(width+0.7,0.45,8),Vector3(0,0.22,0),Color("#777b78"))
+		_box(building,"RoofLip",Vector3(width+0.45,0.35,7.9),Vector3(0,height+0.12,0),Color("#f4e7ca"))
+		var floors := maxi(2,int(height/2.1))
+		for floor_index in range(floors):
+			var y := 1.25+float(floor_index)*(height-1.2)/float(floors)
+			for column in range(3):
+				var x := -width*0.31+float(column)*width*0.31
+				_box(building,"Window_%d_%d"%[floor_index,column],Vector3(1.55,0.95,0.09),Vector3(x,y,3.79),GLASS)
+				_box(building,"Sill_%d_%d"%[floor_index,column],Vector3(1.7,0.12,0.16),Vector3(x,y-0.56,3.82),Color("#f4e7ca"))
+		_box(building,"StorefrontGlass",Vector3(width*0.62,2.1,0.12),Vector3(0,1.55,3.86),Color("#8ec5ce"))
+		_box(building,"EntryDoor",Vector3(1.05,2.15,0.18),Vector3(width*0.29,1.58,3.94),Color("#526b70"))
+		_box(building,"Canopy",Vector3(width+0.5,0.42,1.25),Vector3(0,3,4.35),tint.lightened(0.22))
+		if id in ["coffee_house","restaurant"]:
+			for t in range(3):
+				_cyl(building,"CafeTable_%d"%t,0.62,0.12,Vector3(-3.2+t*3.2,0.9,5.6),Color("#eee0c2"))
+		if id == "factory":
+			_cyl(building,"Chimney",0.58,5,Vector3(3.2,9,-1.8),Color("#b8b2a5"))
+		if id in ["hotel","software_company","investment_firm"]:
+			_box(building,"Crown",Vector3(width*0.55,1.3,4.5),Vector3(0,height+0.8,0),Color("#f4e7ca"))
+		var sign := Label3D.new()
+		sign.name = "BusinessSign"
+		sign.text = str(spec.title).to_upper()
+		sign.font_size = 24
+		sign.position = Vector3(0,height+1.35,0)
+		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign.modulate = Color("#fff3d6")
+		building.add_child(sign)
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(width+0.8,height+1,8.5)
+		collision.shape = shape
+		collision.position.y = height*0.5
+		building.add_child(collision)
