@@ -4,15 +4,15 @@ const CAMERA_SCRIPT = preload("res://scripts/camera_controller.gd")
 const CITY_LIFE_SCRIPT = preload("res://scripts/city_life_builder.gd")
 const CONCRETE_SHADER = preload("res://materials/stylized_concrete.gdshader")
 const BUSINESS_DATA := {
-	"corner_store": {"title":"Corner Store","district":"commercial","position":Vector3(-10,0,2),"color":Color(0.30,0.57,0.78)},
-	"fashion_shop": {"title":"Fashion Boutique","district":"commercial","position":Vector3(10,0,2),"color":Color(0.58,0.34,0.68)},
-	"coffee_house": {"title":"Coffee House","district":"restaurants","position":Vector3(24,0,2),"color":Color(0.82,0.48,0.24)},
-	"restaurant": {"title":"City Restaurant","district":"restaurants","position":Vector3(44,0,2),"color":Color(0.72,0.28,0.22)},
-	"factory": {"title":"Manufacturing Plant","district":"industrial","position":Vector3(-44,0,2),"color":Color(0.48,0.62,0.43)},
-	"delivery_company": {"title":"Delivery Company","district":"logistics","position":Vector3(-78,0,2),"color":Color(0.34,0.60,0.60)},
-	"hotel": {"title":"Grand Hotel","district":"real_estate","position":Vector3(78,0,2),"color":Color(0.70,0.62,0.40)},
-	"software_company": {"title":"Software Studio","district":"technology","position":Vector3(0,0,54),"color":Color(0.30,0.52,0.78)},
-	"investment_firm": {"title":"Investment Firm","district":"financial","position":Vector3(0,0,-54),"color":Color(0.68,0.56,0.30)}
+	"corner_store": {"title":"متجر الحي","district":"commercial","position":Vector3(-10,0,2),"color":Color(0.30,0.57,0.78)},
+	"fashion_shop": {"title":"متجر الأزياء","district":"commercial","position":Vector3(10,0,2),"color":Color(0.58,0.34,0.68)},
+	"coffee_house": {"title":"مقهى المدينة","district":"restaurants","position":Vector3(24,0,2),"color":Color(0.82,0.48,0.24)},
+	"restaurant": {"title":"مطعم المدينة","district":"restaurants","position":Vector3(44,0,2),"color":Color(0.72,0.28,0.22)},
+	"factory": {"title":"مصنع الإنتاج","district":"industrial","position":Vector3(-44,0,2),"color":Color(0.48,0.62,0.43)},
+	"delivery_company": {"title":"شركة التوصيل","district":"logistics","position":Vector3(-78,0,2),"color":Color(0.34,0.60,0.60)},
+	"hotel": {"title":"الفندق الكبير","district":"real_estate","position":Vector3(78,0,2),"color":Color(0.70,0.62,0.40)},
+	"software_company": {"title":"شركة البرمجيات","district":"technology","position":Vector3(0,0,54),"color":Color(0.30,0.52,0.78)},
+	"investment_firm": {"title":"شركة الاستثمار","district":"financial","position":Vector3(0,0,-54),"color":Color(0.68,0.56,0.30)}
 }
 
 var camera_rig: Node3D
