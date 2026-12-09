@@ -66,7 +66,7 @@ func _build_intersection() -> void:
 	# Raised curb islands and zebra crossings make the main junction legible.
 	for side in [-1.0, 1.0]:
 		for row in range(6):
-			var z := side * (5.0 + float(row) * 0.72)
+			var z: float = float(side) * (5.0 + float(row) * 0.72)
 			_box(self, "CrosswalkH_%s_%d" % [str(side), row], Vector3(3.8, 0.035, 0.42), Vector3(-5.3, 0.045, z), Color("#e8e4d8"))
 			_box(self, "CrosswalkH2_%s_%d" % [str(side), row], Vector3(3.8, 0.035, 0.42), Vector3(5.3, 0.045, z), Color("#e8e4d8"))
 			_box(self, "CrosswalkV_%s_%d" % [str(side), row], Vector3(0.42, 0.035, 3.8), Vector3(side * (5.0 + float(row) * 0.72), 0.05, -5.3), Color("#e8e4d8"))
