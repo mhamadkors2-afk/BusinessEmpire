@@ -153,13 +153,16 @@ func build_businesses(root: Node3D, state: Node, data: Dictionary) -> void:
 		_box(building,"StorefrontGlass",Vector3(width*0.62,2.1,0.12),Vector3(0,1.55,3.86),Color("#8ec5ce"))
 		_box(building,"EntryDoor",Vector3(1.05,2.15,0.18),Vector3(width*0.29,1.58,3.94),Color("#526b70"))
 		_box(building,"Canopy",Vector3(width+0.5,0.42,1.25),Vector3(0,3,4.35),tint.lightened(0.22))
+		_build_architecture_details(building, id, width, height, tint)
 		if id in ["coffee_house","restaurant"]:
 			for t in range(3):
 				_cyl(building,"CafeTable_%d"%t,0.62,0.12,Vector3(-3.2+t*3.2,0.9,5.6),Color("#eee0c2"))
+				_cyl(building,"CafeBase_%d"%t,0.12,0.85,Vector3(-3.2+t*3.2,0.43,5.6),Color("#66574b"))
 		if id == "factory":
 			_cyl(building,"Chimney",0.58,5,Vector3(3.2,9,-1.8),Color("#b8b2a5"))
 		if id in ["hotel","software_company","investment_firm"]:
 			_box(building,"Crown",Vector3(width*0.55,1.3,4.5),Vector3(0,height+0.8,0),Color("#f4e7ca"))
+		_add_roof_equipment(building, id, width, height)
 		var sign := Label3D.new()
 		sign.name = "BusinessSign"
 		sign.text = str(spec.title).to_upper()
@@ -174,3 +177,53 @@ func build_businesses(root: Node3D, state: Node, data: Dictionary) -> void:
 		collision.shape = shape
 		collision.position.y = height*0.5
 		building.add_child(collision)
+
+func _build_architecture_details(building: Node3D, id: String, width: float, height: float, tint: Color) -> void:
+	# Vertical pilasters and corner trims give each facade a readable silhouette.
+	for side in [-1.0, 1.0]:
+		_box(building,"FacadePier_%s"%str(side),Vector3(0.24,height-0.65,0.22),Vector3(side*(width*0.5-0.22),height*0.5,3.88),tint.lightened(0.34))
+		_box(building,"SideCornerTrim_%s"%str(side),Vector3(0.18,height-0.5,0.18),Vector3(side*(width*0.5-0.12),height*0.5,-3.82),tint.darkened(0.18))
+	_box(building,"EntranceStep",Vector3(3.2,0.22,0.85),Vector3(0,0.11,4.48),Color("#bcb7aa"))
+	_box(building,"SignBacking",Vector3(width*0.72,0.82,0.2),Vector3(0,3.65,4.12),tint.darkened(0.22))
+	if id in ["corner_store","fashion_shop","coffee_house","restaurant"]:
+		var awning_color := tint.lightened(0.28)
+		_box(building,"RetailAwning",Vector3(width+0.9,0.24,1.65),Vector3(0,3.35,4.85),awning_color)
+		for stripe in range(7):
+			var sx := -width*0.43 + float(stripe)*width*0.143
+			_box(building,"AwningStripe_%d"%stripe,Vector3(0.12,0.04,1.42),Vector3(sx,3.49,4.9),Color("#fff0d2"))
+	if id == "hotel":
+		for floor_index in range(2,5):
+			var y := float(floor_index)*2.1
+			_box(building,"BalconySlab_%d"%floor_index,Vector3(width+0.8,0.16,0.9),Vector3(0,y,4.25),Color("#e4d7c1"))
+			for rail in range(5):
+				var x := -width*0.42 + float(rail)*width*0.21
+				_box(building,"BalconyRail_%d_%d"%[floor_index,rail],Vector3(0.07,0.58,0.07),Vector3(x,y+0.34,4.65),Color("#d7d2c7"))
+	if id in ["software_company","investment_firm"]:
+		for floor_index in range(1,5):
+			var y := float(floor_index)*2.15
+			_box(building,"TowerBelt_%d"%floor_index,Vector3(width+0.22,0.12,7.72),Vector3(0,y,0),Color("#e3d6b7"))
+		_box(building,"GlassFeatureBand",Vector3(width*0.16,height*0.82,0.12),Vector3(-width*0.32,height*0.5,3.92),Color("#d3f0e9"))
+	if id == "factory":
+		for bay in range(3):
+			var x := -3.2 + float(bay)*3.2
+			_box(building,"LoadingDoor_%d"%bay,Vector3(2.35,2.7,0.16),Vector3(x,1.8,3.9),Color("#697a7b"))
+			for line in range(5):
+				_box(building,"LoadingDoorRib_%d_%d"%[bay,line],Vector3(2.12,0.055,0.035),Vector3(x,0.75+float(line)*0.45,4.0),Color("#b9c3bd"))
+	if id == "delivery_company":
+		for dock in range(2):
+			var x := -2.4 + float(dock)*4.8
+			_box(building,"DeliveryBay_%d"%dock,Vector3(3.4,2.8,0.2),Vector3(x,1.8,3.9),Color("#58696c"))
+			_box(building,"DeliveryBayHeader_%d"%dock,Vector3(3.8,0.25,0.35),Vector3(x,3.35,4.0),Color("#f0d99c"))
+
+func _add_roof_equipment(building: Node3D, id: String, width: float, height: float) -> void:
+	if id in ["corner_store","fashion_shop","coffee_house","restaurant"]:
+		_box(building,"RoofVent",Vector3(1.0,0.55,0.9),Vector3(width*0.28,height+0.42,-1.8),Color("#899397"))
+	elif id in ["factory","delivery_company"]:
+		for unit in range(2):
+			_box(building,"RooftopHVAC_%d"%unit,Vector3(2.0,0.9,1.7),Vector3(-2.2+float(unit)*4.4,height+0.45,0),Color("#879397"))
+	elif id == "hotel":
+		_box(building,"RooftopPool",Vector3(3.8,0.18,2.5),Vector3(0,height+1.62,0),Color("#69b9c4"))
+		_box(building,"PoolWater",Vector3(3.35,0.06,2.1),Vector3(0,height+1.74,0),Color("#9de1e4"))
+	elif id in ["software_company","investment_firm"]:
+		_box(building,"RoofHelipad",Vector3(3.2,0.08,3.2),Vector3(0,height+1.5,0),Color("#7e8581"))
+		_box(building,"HelipadMark",Vector3(1.5,0.025,0.22),Vector3(0,height+1.56,0),Color("#f3e7c7"))
