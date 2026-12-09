@@ -369,6 +369,20 @@ func _build_staff_tab() -> void:
 		var title := Label.new()
 		title.text = _business_name(str(business_id)) + " • " + str(b.employees) + " موظف"
 		business_panel.add_child(title)
+		var roster: Array = GameState.employees_by_business.get(business_id, [])
+		for employee_index in range(roster.size()):
+			var current_role_id := str(roster[employee_index])
+			var current_role: Dictionary = GameState.employee_roles.get(current_role_id, {})
+			var employee_row := HBoxContainer.new()
+			var employee_label := Label.new()
+			employee_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			employee_label.text = "%s • راتب %s/د" % [_role_name(current_role_id), GameState.format_money(int(current_role.get("salary", 0)))]
+			employee_row.add_child(employee_label)
+			var dismiss := Button.new()
+			dismiss.text = "إنهاء الخدمة"
+			dismiss.pressed.connect(_fire_employee.bind(business_id, employee_index))
+			employee_row.add_child(dismiss)
+			business_panel.add_child(employee_row)
 		for role_id in GameState.employee_roles:
 			var role: Dictionary = GameState.employee_roles[role_id]
 			var hire := Button.new()
@@ -442,6 +456,9 @@ func _hire_employee(business_id: String, role_id: String) -> void:
 
 func _hire_manager(business_id: String) -> void:
 	_show_notice("تم تعيين المدير" if GameState.hire_manager(business_id) else "تعذر تعيين المدير")
+
+func _fire_employee(business_id: String, employee_index: int) -> void:
+	_show_notice("تم إنهاء خدمة الموظف" if GameState.fire_employee(business_id, employee_index) else "تعذر إنهاء الخدمة")
 
 func _buy_share(id: String) -> void:
 	_show_notice("تم شراء الحصة" if GameState.buy_investment(id) else "الرصيد غير كافٍ")
