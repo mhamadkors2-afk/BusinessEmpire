@@ -71,10 +71,18 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Export debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/.ci/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
-          mkdir -p build
+          mkdir -p build .ci
+          cp "$HOME/.android/debug.keystore" .ci/debug.keystore
+          test -s .ci/debug.keystore
+          keytool -list -keystore .ci/debug.keystore -storepass android -alias androiddebugkey
           godot --headless --verbose --path . --export-debug "Android" build/BusinessEmpire.apk
           test -s build/BusinessEmpire.apk
+          ls -lh build/BusinessEmpire.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
