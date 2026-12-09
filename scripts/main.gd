@@ -400,11 +400,13 @@ func _build_mission_tab() -> void:
 	for mission_id in GameState.missions:
 		var mission: Dictionary = GameState.missions[mission_id]
 		var label := Label.new()
-		label.text = _mission_title(str(mission_id)) + "\n" + _mission_description(str(mission_id))
+		var ready_to_claim := GameState._mission_condition(str(mission_id)) and not bool(mission.completed)
+		var progress_text := "جاهزة للاستلام" if ready_to_claim else ("مكتملة" if mission.completed else "قيد التقدم")
+		label.text = _mission_title(str(mission_id)) + " • " + progress_text + "\n" + _mission_description(str(mission_id))
 		business_panel.add_child(label)
 		var claim := Button.new()
-		claim.text = "استلام " + GameState.format_money(int(mission.reward)) if not mission.completed else "مكتملة"
-		claim.disabled = bool(mission.completed)
+		claim.text = "استلام المكافأة • " + GameState.format_money(int(mission.reward)) if ready_to_claim else ("تم استلامها" if mission.completed else "لم تكتمل المتطلبات")
+		claim.disabled = not ready_to_claim
 		claim.pressed.connect(_claim_mission.bind(mission_id))
 		business_panel.add_child(claim)
 		_add_separator()
@@ -530,6 +532,9 @@ func _pick_business(screen_position: Vector2) -> void:
 		var id := str(collider.get_meta("business_id"))
 		selected_business_id = id
 		_open_tab("businesses")
+		if BUSINESS_DATA.has(id):
+			camera_rig.travel_to(BUSINESS_DATA[id].position)
+			camera_rig.zoom(-4.0)
 		status_label.text = "النشاط المحدد: " + _business_name(id)
 
 
