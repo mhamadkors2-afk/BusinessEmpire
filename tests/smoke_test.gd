@@ -42,6 +42,18 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
+	var ui_root := instance.get_node_or_null("HUD/Control") as Control
+	if ui_root == null or ui_root.layout_direction != Control.LAYOUT_DIRECTION_RTL:
+		push_error("Smoke test failed: Arabic right-to-left HUD layout is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	var businesses_tab := ui_root.find_child("Tab_businesses", true, false) as Button
+	if businesses_tab == null or businesses_tab.text != "الأعمال":
+		push_error("Smoke test failed: Arabic business tab is missing.")
+		instance.queue_free()
+		quit(1)
+		return
 	print("BUSINESS EMPIRE STARTUP SMOKE TEST: PASS")
 	instance.queue_free()
 	quit(0)
