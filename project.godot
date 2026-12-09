@@ -6,6 +6,9 @@ config_version=5
 config/name="Business Empire"
 config/description="3D Idle Business Tycoon"
 run/main_scene="res://scenes/main.tscn"
+
+[autoload]
+GameState="*res://scripts/game_state.gd"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [display]
