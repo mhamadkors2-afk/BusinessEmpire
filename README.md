@@ -1,40 +1,36 @@
-# Business Empire
+# إمبراطورية الأعمال | Business Empire
 
-A 3D single-player idle business tycoon for Android, built with Godot 4.
+لعبة محاكاة وإدارة أعمال ثلاثية الأبعاد بنمط Idle، فردية، ومهيأة لأجهزة Android باستخدام Godot 4.4.1.
 
-## Playable systems in this build
-- Avatarless 3D city exploration with orbit, pan, zoom and district fast travel.
-- Seven city districts with unlock costs and progression.
-- Nine purchasable businesses.
-- Idle income and operating expenses.
-- Business upgrades and employee hiring.
-- Manager automation bonus.
-- USD/EUR display currency.
-- Offline earnings with an eight-hour cap.
-- Share-based fictional investment portfolio and dividends.
-- Missions and cash rewards.
-- Automatic local save with a backup copy.
+## الأنظمة الحالية
+- مدينة ثلاثية الأبعاد بأسلوب Stylized مع سبعة أحياء قابلة للفتح.
+- تسعة أنشطة تجارية قابلة للشراء والتطوير.
+- دخل تشغيلي ومصاريف ورواتب موظفين ومديرين.
+- أرباح سلبية أثناء اللعب وأرباح عند العودة بحد أقصى ثماني ساعات.
+- توظيف عمال واختصاصيي مبيعات ومحاسبين ومديرين.
+- محفظة استثمار افتراضية وتوزيعات أرباح.
+- مهام ومكافآت وتدرج في مستوى اللاعب.
+- حفظ تلقائي ونسخة احتياطية مع دمج بيانات الحفظ القديمة عند إضافة محتوى جديد.
+- واجهة إدارة عربية باتجاه RTL مع عرض العملة USD أو EUR.
+- كاميرا حرة: دوران بالسحب، تحريك، تقريب وإبعاد، وتقريب بإصبعين.
+- حركة مرور ومركبات وعناصر شارع خفيفة محسنة للأجهزة المحمولة.
 
-## Controls
-- Touch drag: orbit camera.
-- Mouse right-drag: orbit camera.
-- Mouse wheel / on-screen +/-: zoom.
-- WASD / arrow keys: pan camera target.
-- Districts tab: quick travel.
-- Tap/click a building: select its business.
-- On-screen directional controls: pan camera.
+## التحكم
+- سحب بإصبع واحد: تدوير الكاميرا.
+- إصبعان: تقريب وإبعاد وتحريك مركز الرؤية.
+- عجلة الفأرة: تقريب وإبعاد.
+- WASD أو الأسهم: تحريك الكاميرا.
+- الضغط على مبنى: فتح النشاط التجاري المرتبط به.
+- تبويب الأحياء: الانتقال السريع بين المناطق.
 
-## Run
-Open the repository root in Godot 4.4.1 or later and run `res://scenes/main.tscn`.
+## البناء والاختبار
+يفحص GitHub Actions استيراد المشروع وتشغيل المشهد واختبارات الاقتصاد، كما ينشئ حزمة Android عند كل تحديث على الفرع الرئيسي.
 
-## Validation
-GitHub Actions runs project import, startup smoke tests and economy regression tests.
+افتح جذر المستودع باستخدام Godot 4.4.1 أو أحدث، ثم شغّل المشهد:
+`res://scenes/main.tscn`
 
-## Notes
-USD and EUR are fictional in-game accounting units. No real money, withdrawals, trading,
-bank integration or real-world financial advice is involved. The game is offline and
-single-player; saves are local to the device.
+## العملة والحفظ
+USD وEUR وحدات محاسبية داخل اللعبة وليستا أموالاً حقيقية. لا توجد عمليات سحب أو تداول فعلي أو ربط مصرفي. اللعبة فردية وتحفظ التقدم محلياً على الجهاز.
 
-The current city is a procedural prototype made from primitive 3D meshes. A final
-commercial release still requires authored 3D art, audio, localization review,
-device testing and Android export/signing.
+## حالة المشروع
+هذا إصدار تطوير قابل للتشغيل، وليس إصداراً تجارياً نهائياً بعد. ما زال يلزم استكمال المحتوى والمهام، تحسين واجهات الإدارة، إضافة الأصول الصوتية والفنية النهائية، واختبار الأداء والتوافق على مجموعة من أجهزة Android قبل إصدار الإنتاج.
