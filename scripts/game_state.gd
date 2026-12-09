@@ -413,16 +413,26 @@ func _merge_saved_dictionary(defaults: Dictionary, saved: Dictionary) -> Diction
 
 func reset_for_tests() -> void:
 	mission_ready_notified.clear()
+	mission_claimed.clear()
 	cash_cents = 1000000
+	eur_cents = 0
+	selected_currency = "USD"
+	player_level = 1
+	lifetime_earnings_cents = 0
 	total_upgrades = 0
 	total_businesses_bought = 0
+	prestige_points = 0
+	income_fractional = 0.0
 	employees_by_business.clear()
 	for id in businesses:
 		businesses[id].owned = (id == "corner_store")
 		businesses[id].level = 1
 		businesses[id].employees = 1 if id == "corner_store" else 0
+		businesses[id].manager = false
 	for id in districts:
 		districts[id].unlocked = (id == "commercial")
+	for id in investments:
+		investments[id].shares = 0
 	for id in missions:
 		missions[id].completed = false
 
