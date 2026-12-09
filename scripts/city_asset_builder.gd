@@ -4,6 +4,7 @@ const ROAD := Color("#343d43")
 const GLASS := Color("#91c8d1")
 const TRIM := Color("#f4e7ca")
 const LEAF := Color("#5d936b")
+const ASPHALT_SHADER := preload("res://materials/stylized_asphalt.gdshader")
 
 func _mat(c: Color, rough: float = 0.82) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -44,8 +45,13 @@ func build_infrastructure(root: Node3D, state: Node) -> void:
 	_build_cars(root)
 
 func _build_roads(root: Node3D) -> void:
-	_box(root,"MainRoadH",Vector3(224,0.12,8),Vector3(0,-0.04,0),ROAD)
-	_box(root,"MainRoadV",Vector3(8,0.13,224),Vector3(0,-0.03,0),ROAD)
+	var road_material := ShaderMaterial.new()
+	road_material.shader = ASPHALT_SHADER
+	road_material.set_shader_parameter("asphalt_color", Color("#343d43"))
+	var road_h := _box(root,"MainRoadH",Vector3(224,0.12,8),Vector3(0,-0.04,0),ROAD)
+	road_h.material_override = road_material
+	var road_v := _box(root,"MainRoadV",Vector3(8,0.13,224),Vector3(0,-0.03,0),ROAD)
+	road_v.material_override = road_material
 	for i in range(-10,11):
 		var d := float(i)*10.0
 		_box(root,"RoadDashH_%d"%i,Vector3(3,0.025,0.16),Vector3(d,0.035,0),Color("#f4df9a"))
