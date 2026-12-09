@@ -18,8 +18,10 @@ func _run() -> void:
 	root.add_child(state)
 	state.reset_for_tests()
 
+	_assert_true(not state._mission_condition("first_purchase"), "first purchase mission is locked before the first acquisition")
 	var starting_cash: int = state.cash_cents
 	_assert_true(state.purchase_business("fashion_shop"), "purchase affordable business")
+	_assert_true(state._mission_condition("first_purchase"), "first purchase mission unlocks after acquiring a business")
 	_assert_true(state.cash_cents < starting_cash, "purchase deducts cash")
 	_assert_true(not state.purchase_business("fashion_shop"), "cannot purchase same business twice")
 
