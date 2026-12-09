@@ -73,13 +73,13 @@ func _create_camera() -> void:
 	camera_rig = Node3D.new()
 	camera_rig.name = "CameraRig"
 	camera_rig.set_script(CAMERA_SCRIPT)
-	add_child(camera_rig)
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
 	camera.current = true
 	camera.fov = 58.0
 	camera.position = Vector3(0, 14, 23)
 	camera_rig.add_child(camera)
+	add_child(camera_rig)
 
 func _create_road(at: Vector3, dimensions: Vector3) -> void:
 	var road := MeshInstance3D.new()
