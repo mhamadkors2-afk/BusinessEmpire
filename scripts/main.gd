@@ -550,19 +550,19 @@ func _show_notice(message: String) -> void:
 	elif message.begins_with("Offline earnings: "):
 		localized = _t("أرباح أثناء الغياب: ", "Offline earnings: ") + message.trim_prefix("Offline earnings: ")
 	elif message == "Manager appointed":
-		localized = "تم تعيين المدير"
+		localized = _t("تم تعيين المدير", "Manager appointed")
 	elif message == "Investment purchased":
-		localized = "تم شراء الاستثمار"
+		localized = _t("تم شراء الاستثمار", "Investment purchased")
 	elif message == "Mission reward claimed":
-		localized = "تم استلام مكافأة المهمة"
+		localized = _t("تم استلام مكافأة المهمة", "Mission reward claimed")
 	elif message.begins_with("Acquired "):
-		localized = "تم الاستحواذ على نشاط تجاري"
+		localized = _t("تم الاستحواذ على نشاط تجاري", "Business acquired")
 	elif message.begins_with("Upgraded "):
-		localized = "تم تطوير النشاط التجاري"
+		localized = _t("تم تطوير النشاط التجاري", "Business upgraded")
 	elif message.begins_with("Hired "):
-		localized = "تم تعيين موظف جديد"
+		localized = _t("تم تعيين موظف جديد", "New employee hired")
 	elif message.begins_with("Unlocked "):
-		localized = "تم فتح حي جديد"
+		localized = _t("تم فتح حي جديد", "New district unlocked")
 	if GameState.language == "en":
 		var notice_translations := {
 			"تم شراء النشاط":"Business acquired", "الرصيد غير كافٍ أو الحي مغلق":"Insufficient funds or district locked",
