@@ -64,7 +64,7 @@ func _update_camera() -> void:
 	if camera == null:
 		return
 	var horizontal := cos(pitch) * distance
-	camera.position = Vector3(
+	camera.position = target + Vector3(
 		sin(yaw) * horizontal,
 		-sin(pitch) * distance,
 		cos(yaw) * horizontal
