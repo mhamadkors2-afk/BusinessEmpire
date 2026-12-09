@@ -1,6 +1,7 @@
 extends Node3D
 
 const CAMERA_SCRIPT = preload("res://scripts/camera_controller.gd")
+const CITY_LIFE_SCRIPT = preload("res://scripts/city_life_builder.gd")
 const BUSINESS_DATA := {
 	"corner_store": {"title":"Corner Store","district":"commercial","position":Vector3(-10,0,2),"color":Color(0.30,0.57,0.78)},
 	"fashion_shop": {"title":"Fashion Boutique","district":"commercial","position":Vector3(10,0,2),"color":Color(0.58,0.34,0.68)},
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_create_camera()
 	_create_districts()
 	_create_business_buildings()
+	_create_city_life()
 	_create_hud()
 	GameState.state_changed.connect(_refresh_ui)
 	GameState.notification_requested.connect(_show_notice)
@@ -148,6 +150,12 @@ func _create_district(id: String, title: String, origin: Vector3, tint: Color) -
 		block.material_override = block_mat
 		block.position = origin + Vector3(float(i - 1) * 10.0,height * 0.5,-8)
 		city_root.add_child(block)
+
+func _create_city_life() -> void:
+	var city_life := Node3D.new()
+	city_life.name = "CityLifeAndTraffic"
+	city_life.set_script(CITY_LIFE_SCRIPT)
+	city_root.add_child(city_life)
 
 func _create_business_buildings() -> void:
 	var builder_script = preload("res://scripts/city_asset_builder.gd")
