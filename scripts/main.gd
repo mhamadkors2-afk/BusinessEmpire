@@ -38,7 +38,7 @@ func _ready() -> void:
 	GameState.notification_requested.connect(_show_notice)
 	_refresh_ui()
 	if GameState.offline_earnings_last_load > 0:
-		status_label.text = "Welcome back • Offline earnings: " + GameState.format_money(GameState.offline_earnings_last_load)
+		status_label.text = "مرحباً بعودتك • أرباح أثناء الغياب: " + GameState.format_money(GameState.offline_earnings_last_load)
 
 func _create_lighting() -> void:
 	var sun := DirectionalLight3D.new()
@@ -171,6 +171,7 @@ func _create_hud() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.theme = _create_ui_theme()
+	root.layout_direction = Control.LAYOUT_DIRECTION_RTL
 	hud_layer.add_child(root)
 	var top := PanelContainer.new()
 	top.position = Vector2(16,12)
@@ -179,26 +180,28 @@ func _create_hud() -> void:
 	var top_layout := VBoxContainer.new()
 	top.add_child(top_layout)
 	var title := Label.new()
-	title.text = "BUSINESS EMPIRE"
+	title.text = "إمبراطورية الأعمال"
 	title.add_theme_font_size_override("font_size",22)
 	top_layout.add_child(title)
 	stats_label = Label.new()
 	top_layout.add_child(stats_label)
 	status_label = Label.new()
-	status_label.text = "Tap a building to manage it • Drag to rotate"
+	status_label.text = "اضغط على مبنى لإدارته • اسحب لتدوير المدينة"
 	top_layout.add_child(status_label)
 	var currency_button := Button.new()
-	currency_button.text = "Switch USD / EUR"
+	currency_button.text = "تبديل العملة: USD / EUR"
 	currency_button.pressed.connect(_toggle_currency)
 	top_layout.add_child(currency_button)
 	var tabs := HBoxContainer.new()
 	tabs.position = Vector2(16,150)
 	root.add_child(tabs)
-	for tab in ["Businesses","Districts","Staff","Investments","Missions"]:
+	var tab_ids := ["businesses", "districts", "staff", "investments", "missions"]
+	var tab_labels := ["الأعمال", "الأحياء", "الموظفون", "الاستثمارات", "المهام"]
+	for i in range(tab_ids.size()):
 		var button := Button.new()
-		button.text = tab
+		button.text = tab_labels[i]
 		button.custom_minimum_size = Vector2(118,48)
-		button.pressed.connect(_open_tab.bind(tab.to_lower()))
+		button.pressed.connect(_open_tab.bind(tab_ids[i]))
 		tabs.add_child(button)
 	var panel := PanelContainer.new()
 	panel.anchor_left = 1.0
@@ -215,6 +218,7 @@ func _create_hud() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.add_child(scroll)
 	business_panel = VBoxContainer.new()
+	business_panel.layout_direction = Control.LAYOUT_DIRECTION_RTL
 	business_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(business_panel)
 	var notice_panel_local := PanelContainer.new()
@@ -280,7 +284,7 @@ func _open_tab(tab_name: String) -> void:
 func _refresh_ui() -> void:
 	if stats_label == null:
 		return
-	stats_label.text = "Cash: %s   |   Net/min: %s   |   Level: %d" % [
+	stats_label.text = "السيولة: %s   |   صافي الربح/د: %s   |   المستوى: %d" % [
 		GameState.format_money(GameState.cash_cents),
 		GameState.format_money(GameState.get_total_profit_per_minute()),
 		GameState.player_level
@@ -298,94 +302,94 @@ func _refresh_ui() -> void:
 		"missions": _build_mission_tab()
 
 func _build_business_tab() -> void:
-	_add_panel_title("BUSINESS PORTFOLIO")
+	_add_panel_title("محفظة الأعمال")
 	for business_id in GameState.businesses:
 		var b: Dictionary = GameState.businesses[business_id]
 		if not GameState.is_district_unlocked(str(b.district)):
 			continue
 		var row := VBoxContainer.new()
 		var title := Label.new()
-		title.text = str(b.name) + ("  •  Level " + str(b.level) if b.owned else "")
+		title.text = _business_name(str(business_id)) + ("  •  المستوى " + str(b.level) if b.owned else "")
 		row.add_child(title)
 		var detail := Label.new()
-		detail.text = GameState.format_money(GameState.get_business_profit_per_minute(business_id)) + "/min net" if b.owned else "Purchase: " + GameState.format_money(int(b.cost))
+		detail.text = GameState.format_money(GameState.get_business_profit_per_minute(business_id)) + " / دقيقة صافي" if b.owned else "سعر الشراء: " + GameState.format_money(int(b.cost))
 		row.add_child(detail)
 		var action := Button.new()
 		if b.owned:
-			action.text = "Upgrade • " + GameState.format_money(GameState.get_upgrade_cost(business_id))
+			action.text = "ترقية • " + GameState.format_money(GameState.get_upgrade_cost(business_id))
 			action.pressed.connect(_upgrade_business.bind(business_id))
 		else:
-			action.text = "Acquire business"
+			action.text = "شراء النشاط"
 			action.pressed.connect(_purchase_business.bind(business_id))
 		row.add_child(action)
 		business_panel.add_child(row)
 		_add_separator()
 
 func _build_district_tab() -> void:
-	_add_panel_title("CITY DISTRICTS")
+	_add_panel_title("أحياء المدينة")
 	for district_id in GameState.districts:
 		var d: Dictionary = GameState.districts[district_id]
 		var row := VBoxContainer.new()
 		var label := Label.new()
-		label.text = str(d.name) + ("  •  UNLOCKED" if d.unlocked else "  •  LOCKED")
+		label.text = _district_name(str(district_id)) + ("  •  مفتوح" if d.unlocked else "  •  مغلق")
 		row.add_child(label)
 		if not d.unlocked:
 			var button := Button.new()
-			button.text = "Unlock • " + GameState.format_money(int(d.cost))
+			button.text = "فتح الحي • " + GameState.format_money(int(d.cost))
 			button.pressed.connect(_unlock_district.bind(district_id))
 			row.add_child(button)
 		else:
 			var travel := Button.new()
-			travel.text = "Travel to district"
+			travel.text = "الانتقال إلى الحي"
 			travel.pressed.connect(_travel_to_district.bind(district_id))
 			row.add_child(travel)
 		business_panel.add_child(row)
 		_add_separator()
 
 func _build_staff_tab() -> void:
-	_add_panel_title("STAFF MANAGEMENT")
+	_add_panel_title("إدارة الموظفين")
 	for business_id in GameState.businesses:
 		var b: Dictionary = GameState.businesses[business_id]
 		if not b.owned:
 			continue
 		var title := Label.new()
-		title.text = str(b.name) + " • " + str(b.employees) + " staff"
+		title.text = _business_name(str(business_id)) + " • " + str(b.employees) + " موظف"
 		business_panel.add_child(title)
 		for role_id in GameState.employee_roles:
 			var role: Dictionary = GameState.employee_roles[role_id]
 			var hire := Button.new()
-			hire.text = "Hire " + str(role.name) + " • " + GameState.format_money(int(role.hire_cost))
+			hire.text = "تعيين " + _role_name(str(role_id)) + " • " + GameState.format_money(int(role.hire_cost))
 			hire.pressed.connect(_hire_employee.bind(business_id, role_id))
 			business_panel.add_child(hire)
 		if not b.manager:
 			var manager := Button.new()
-			manager.text = "Appoint manager • " + GameState.format_money(180000)
+			manager.text = "تعيين مدير • " + GameState.format_money(180000)
 			manager.pressed.connect(_hire_manager.bind(business_id))
 			business_panel.add_child(manager)
 		_add_separator()
 
 func _build_investment_tab() -> void:
-	_add_panel_title("INVESTMENT PORTFOLIO")
+	_add_panel_title("محفظة الاستثمارات")
 	for investment_id in GameState.investments:
 		var item: Dictionary = GameState.investments[investment_id]
 		var label := Label.new()
-		label.text = str(item.name) + " • " + str(item.shares) + " shares"
+		label.text = _investment_name(str(investment_id)) + " • " + str(item.shares) + " حصة"
 		business_panel.add_child(label)
 		var buy := Button.new()
-		buy.text = "Buy share • " + GameState.format_money(int(item.price))
+		buy.text = "شراء حصة • " + GameState.format_money(int(item.price))
 		buy.pressed.connect(_buy_share.bind(investment_id))
 		business_panel.add_child(buy)
 		_add_separator()
 
 func _build_mission_tab() -> void:
-	_add_panel_title("MISSIONS & REWARDS")
+	_add_panel_title("المهام والمكافآت")
 	for mission_id in GameState.missions:
 		var mission: Dictionary = GameState.missions[mission_id]
 		var label := Label.new()
-		label.text = str(mission.title) + "\n" + str(mission.description)
+		label.text = _mission_title(str(mission_id)) + "\n" + _mission_description(str(mission_id))
 		business_panel.add_child(label)
 		var claim := Button.new()
-		claim.text = "Claim " + GameState.format_money(int(mission.reward)) if not mission.completed else "Completed"
+		claim.text = "استلام " + GameState.format_money(int(mission.reward)) if not mission.completed else "مكتملة"
 		claim.disabled = bool(mission.completed)
 		claim.pressed.connect(_claim_mission.bind(mission_id))
 		business_panel.add_child(claim)
@@ -402,32 +406,32 @@ func _add_separator() -> void:
 
 func _purchase_business(id: String) -> void:
 	if GameState.purchase_business(id):
-		_show_notice("Business acquired")
+		_show_notice("تم شراء النشاط")
 		_refresh_building_appearance(id)
 	else:
-		_show_notice("Insufficient funds or district locked")
+		_show_notice("الرصيد غير كافٍ أو الحي مغلق")
 
 func _upgrade_business(id: String) -> void:
-	_show_notice("Upgrade successful" if GameState.upgrade_business(id) else "Insufficient funds")
+	_show_notice("تمت الترقية" if GameState.upgrade_business(id) else "الرصيد غير كافٍ")
 
 func _unlock_district(id: String) -> void:
 	if GameState.unlock_district(id):
-		_show_notice("District unlocked")
+		_show_notice("تم فتح الحي")
 		_refresh_district_visual(id)
 	else:
-		_show_notice("Insufficient funds")
+		_show_notice("الرصيد غير كافٍ")
 
 func _hire_employee(business_id: String, role_id: String) -> void:
-	_show_notice("Employee hired" if GameState.hire_employee(business_id, role_id) else "Cannot hire: check funds and ownership")
+	_show_notice("تم تعيين الموظف" if GameState.hire_employee(business_id, role_id) else "تعذر التعيين: تحقق من الرصيد وملكية النشاط")
 
 func _hire_manager(business_id: String) -> void:
-	_show_notice("Manager appointed" if GameState.hire_manager(business_id) else "Cannot appoint manager")
+	_show_notice("تم تعيين المدير" if GameState.hire_manager(business_id) else "تعذر تعيين المدير")
 
 func _buy_share(id: String) -> void:
-	_show_notice("Share purchased" if GameState.buy_investment(id) else "Insufficient funds")
+	_show_notice("تم شراء الحصة" if GameState.buy_investment(id) else "الرصيد غير كافٍ")
 
 func _claim_mission(id: String) -> void:
-	_show_notice("Reward claimed" if GameState.claim_mission(id) else "Mission requirements not met")
+	_show_notice("تم استلام المكافأة" if GameState.claim_mission(id) else "لم تتحقق شروط المهمة بعد")
 
 func _travel_to_district(id: String) -> void:
 	var positions := {
@@ -435,7 +439,7 @@ func _travel_to_district(id: String) -> void:
 		"logistics":Vector3(-78,0,0),"real_estate":Vector3(78,0,0),"technology":Vector3(0,0,54),"financial":Vector3(0,0,-54)
 	}
 	camera_rig.travel_to(positions.get(id,Vector3.ZERO))
-	status_label.text = "Exploring " + str(GameState.districts[id].name)
+	status_label.text = "تستكشف الآن: " + _district_name(id)
 
 func _refresh_building_appearance(id: String) -> void:
 	var building := city_root.get_node_or_null("Business_" + id)
@@ -476,7 +480,39 @@ func _pick_business(screen_position: Vector2) -> void:
 		var id := str(collider.get_meta("business_id"))
 		selected_business_id = id
 		_open_tab("businesses")
-		status_label.text = "Selected: " + str(GameState.businesses[id].name)
+		status_label.text = "النشاط المحدد: " + _business_name(id)
+
+
+func _business_name(id: String) -> String:
+	return {
+		"corner_store":"متجر الحي", "fashion_shop":"متجر الأزياء", "coffee_house":"مقهى المدينة",
+		"restaurant":"مطعم المدينة", "factory":"مصنع الإنتاج", "delivery_company":"شركة التوصيل",
+		"hotel":"الفندق الكبير", "software_company":"شركة البرمجيات", "investment_firm":"شركة الاستثمار"
+	}.get(id, id)
+
+func _district_name(id: String) -> String:
+	return {
+		"commercial":"الحي التجاري", "restaurants":"حي المطاعم والترفيه", "industrial":"الحي الصناعي",
+		"logistics":"حي الخدمات اللوجستية", "real_estate":"حي العقارات", "technology":"حي التقنية",
+		"financial":"الحي المالي"
+	}.get(id, id)
+
+func _role_name(id: String) -> String:
+	return {"worker":"عامل", "sales":"اختصاصي مبيعات", "accountant":"محاسب", "manager":"مدير"}.get(id, id)
+
+func _investment_name(id: String) -> String:
+	return {"bluechip":"مجموعة الشركات الكبرى", "greenenergy":"شركة الطاقة الخضراء", "techindex":"مؤشر التقنية"}.get(id, id)
+
+func _mission_title(id: String) -> String:
+	return {"first_purchase":"أول استحواذ", "three_upgrades":"التطوير المستمر", "five_employees":"بناء فريق العمل", "millionaire":"المليونير"}.get(id, id)
+
+func _mission_description(id: String) -> String:
+	return {
+		"first_purchase":"امتلك نشاطاً تجارياً واحداً على الأقل.",
+		"three_upgrades":"نفّذ ثلاث ترقيات للأنشطة التجارية.",
+		"five_employees":"وظّف خمسة أشخاص في شركاتك.",
+		"millionaire":"ارفع رصيدك النقدي إلى مليون دولار."
+	}.get(id, "")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
