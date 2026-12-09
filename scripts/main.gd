@@ -477,7 +477,12 @@ func _show_notice(message: String) -> void:
 		return
 	var localized := message
 	if message.begins_with("Mission ready: "):
-		localized = "مهمة جاهزة: " + message.trim_prefix("Mission ready: ")
+		var mission_name := message.trim_prefix("Mission ready: ")
+		for mission_id in GameState.missions:
+			if str(GameState.missions[mission_id].title) == mission_name:
+				mission_name = _mission_title(str(mission_id))
+				break
+		localized = "مهمة جاهزة: " + mission_name
 	elif message.begins_with("Offline earnings: "):
 		localized = "أرباح أثناء الغياب: " + message.trim_prefix("Offline earnings: ")
 	elif message == "Manager appointed":
@@ -540,14 +545,21 @@ func _investment_name(id: String) -> String:
 	return {"bluechip":"مجموعة الشركات الكبرى", "greenenergy":"شركة الطاقة الخضراء", "techindex":"مؤشر التقنية"}.get(id, id)
 
 func _mission_title(id: String) -> String:
-	return {"first_purchase":"أول استحواذ", "three_upgrades":"التطوير المستمر", "five_employees":"بناء فريق العمل", "millionaire":"المليونير"}.get(id, id)
+	return {
+		"first_purchase":"أول استحواذ", "three_upgrades":"التطوير المستمر", "five_employees":"بناء فريق العمل",
+		"millionaire":"المليونير", "five_businesses":"إمبراطورية الأعمال", "district_pioneer":"رائد الأحياء",
+		"major_investor":"المستثمر الكبير"
+	}.get(id, id)
 
 func _mission_description(id: String) -> String:
 	return {
 		"first_purchase":"امتلك نشاطاً تجارياً واحداً على الأقل.",
 		"three_upgrades":"نفّذ ثلاث ترقيات للأنشطة التجارية.",
 		"five_employees":"وظّف خمسة أشخاص في شركاتك.",
-		"millionaire":"ارفع رصيدك النقدي إلى مليون دولار."
+		"millionaire":"ارفع رصيدك النقدي إلى مليون دولار.",
+		"five_businesses":"امتلك خمسة أنشطة تجارية مختلفة.",
+		"district_pioneer":"افتح ثلاثة أحياء في المدينة.",
+		"major_investor":"امتلك خمس حصص استثمارية."
 	}.get(id, "")
 
 func _notification(what: int) -> void:
