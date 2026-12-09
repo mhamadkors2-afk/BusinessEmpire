@@ -36,6 +36,7 @@ func _ready() -> void:
 	_create_hud()
 	GameState.state_changed.connect(_refresh_ui)
 	GameState.notification_requested.connect(_show_notice)
+	GameState._check_missions()
 	_refresh_ui()
 	if GameState.offline_earnings_last_load > 0:
 		status_label.text = "مرحباً بعودتك • أرباح أثناء الغياب: " + GameState.format_money(GameState.offline_earnings_last_load)
