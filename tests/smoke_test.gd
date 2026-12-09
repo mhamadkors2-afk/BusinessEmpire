@@ -32,6 +32,11 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
+	if instance.get_node_or_null("City/CityLifeAndTraffic") == null:
+		push_error("Smoke test failed: city life and traffic layer is missing.")
+		instance.queue_free()
+		quit(1)
+		return
 	if root.get_node_or_null("GameState") == null:
 		push_error("Smoke test failed: GameState autoload is missing.")
 		instance.queue_free()
