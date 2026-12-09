@@ -102,52 +102,44 @@ func get_total_profit_per_minute() -> int:
 	return total
 
 func get_business_profit_per_minute(business_id: String) -> int:
+	return get_business_revenue_per_minute(business_id) - get_business_expenses_per_minute(business_id)
+
+func get_business_revenue_per_minute(business_id: String) -> int:
 	if not businesses.has(business_id):
 		return 0
 	var business: Dictionary = businesses[business_id]
 	if not business.owned:
 		return 0
-	var revenue := int(business.revenue) * int(business.level)
-	var expense := int(business.expense) * int(business.level)
 	var bonus := 0.12 if business.manager else 0.0
-	var expense_reduction := 0.0
-	var employee_salary := 0
 	for role_id in employees_by_business.get(business_id, []):
 		var role: Dictionary = employee_roles.get(role_id, {})
 		bonus += float(role.get("revenue_bonus", 0.0))
-		expense_reduction += float(role.get("expense_reduction", 0.0))
-		employee_salary += int(role.get("salary", 0))
-	revenue = int(float(revenue) * (1.0 + bonus))
-	expense = int(float(expense) * (1.0 - minf(expense_reduction, 0.4)))
-	expense += employee_salary
-	return revenue - expense
+	return int(float(business.revenue) * int(business.level) * (1.0 + bonus))
+
+func get_business_expenses_per_minute(business_id: String) -> int:
+	if not businesses.has(business_id):
+		return 0
+	var business: Dictionary = businesses[business_id]
+	if not business.owned:
+		return 0
+	var reduction := 0.0
+	var salaries := 0
+	for role_id in employees_by_business.get(business_id, []):
+		var role: Dictionary = employee_roles.get(role_id, {})
+		reduction += float(role.get("expense_reduction", 0.0))
+		salaries += int(role.get("salary", 0))
+	return int(float(int(business.expense) * int(business.level)) * (1.0 - minf(reduction, 0.4))) + salaries
 
 func get_total_revenue_per_minute() -> int:
 	var total := 0
 	for business_id in businesses:
-		var business: Dictionary = businesses[business_id]
-		if not business.owned:
-			continue
-		var bonus := 0.12 if business.manager else 0.0
-		for role_id in employees_by_business.get(business_id, []):
-			var role: Dictionary = employee_roles.get(role_id, {})
-			bonus += float(role.get("revenue_bonus", 0.0))
-		total += int(float(business.revenue) * int(business.level) * (1.0 + bonus))
+		total += get_business_revenue_per_minute(str(business_id))
 	return total
 
 func get_total_expenses_per_minute() -> int:
 	var total := 0
 	for business_id in businesses:
-		var business: Dictionary = businesses[business_id]
-		if not business.owned:
-			continue
-		var reduction := 0.0
-		var salaries := 0
-		for role_id in employees_by_business.get(business_id, []):
-			var role: Dictionary = employee_roles.get(role_id, {})
-			reduction += float(role.get("expense_reduction", 0.0))
-			salaries += int(role.get("salary", 0))
-		total += int(float(int(business.expense) * int(business.level)) * (1.0 - minf(reduction, 0.4))) + salaries
+		total += get_business_expenses_per_minute(str(business_id))
 	return total
 
 func get_owned_business_count() -> int:
