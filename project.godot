@@ -4,6 +4,7 @@ config_version=5
 
 [application]
 config/name="Business Empire"
+config/icon="res://assets/business_empire_icon.svg"
 config/description="3D Idle Business Tycoon"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
