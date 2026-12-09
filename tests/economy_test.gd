@@ -42,6 +42,29 @@ func _run() -> void:
 	_assert_true(state.format_money(123456, "USD").begins_with("$"), "USD formatting")
 	_assert_true(state.format_money(123456, "EUR").begins_with("€"), "EUR formatting")
 
+	var migrated_missions: Dictionary = state._merge_saved_dictionary(state.missions, {
+		"first_purchase": {"completed": true}
+	})
+	_assert_true(migrated_missions.has("five_businesses"), "older saves retain newly added missions")
+	_assert_true(bool(migrated_missions.first_purchase.completed), "saved mission progress is preserved")
+
+	var notifications: Array[String] = []
+	state.notification_requested.connect(func(message: String) -> void:
+		notifications.append(message)
+	)
+	state.cash_cents = 100000000
+	state._check_missions()
+	var notification_count := notifications.size()
+	state._check_missions()
+	_assert_true(notifications.size() == notification_count, "ready mission notifications do not repeat")
+
+	state.cash_cents = 100
+	state.businesses.corner_store.revenue = 100
+	state.businesses.corner_store.expense = 200
+	state.income_fractional = 0.0
+	state._process(1.0)
+	_assert_true(state.cash_cents < 100, "unprofitable businesses deduct operating losses")
+
 	state.queue_free()
 	print("ECONOMY TESTS COMPLETED. FAILURES: ", failures)
 	quit(1 if failures > 0 else 0)
