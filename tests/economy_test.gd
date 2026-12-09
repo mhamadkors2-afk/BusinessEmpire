@@ -33,6 +33,11 @@ func _run() -> void:
 	_assert_true(state.hire_employee("corner_store", "worker"), "hire worker")
 	_assert_true(state.get_employee_count() == 1, "employee count updates")
 	_assert_true(state.hire_manager("corner_store"), "appoint manager")
+	var payroll_before_dismissal: int = state.get_business_expenses_per_minute("corner_store")
+	_assert_true(state.fire_employee("corner_store", 0), "dismiss existing employee")
+	_assert_true(state.get_employee_count() == 0, "dismissal updates staff roster count")
+	_assert_true(state.get_business_expenses_per_minute("corner_store") < payroll_before_dismissal, "dismissal removes recurring salary cost")
+	_assert_true(not state.fire_employee("corner_store", 0), "cannot dismiss an employee outside the roster")
 	_assert_true(
 		state.get_business_profit_per_minute("corner_store") == state.get_business_revenue_per_minute("corner_store") - state.get_business_expenses_per_minute("corner_store"),
 		"individual business profit reconciles with revenue and expenses"
