@@ -42,9 +42,14 @@ func _run() -> void:
 		instance.queue_free()
 		quit(1)
 		return
-	var ui_root := instance.get_node_or_null("HUD/Control") as Control
-	if ui_root == null or ui_root.layout_direction != Control.LAYOUT_DIRECTION_RTL:
-		push_error("Smoke test failed: Arabic right-to-left HUD layout is missing.")
+	var ui_root := instance.get_node_or_null("HUD/HUDRoot") as Control
+	if ui_root == null:
+		push_error("Smoke test failed: HUD root is missing.")
+		instance.queue_free()
+		quit(1)
+		return
+	if ui_root.layout_direction != Control.LAYOUT_DIRECTION_RTL:
+		push_error("Smoke test failed: Arabic right-to-left HUD layout is missing. Direction: " + str(ui_root.layout_direction))
 		instance.queue_free()
 		quit(1)
 		return
