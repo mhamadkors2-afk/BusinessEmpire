@@ -62,13 +62,13 @@ func _create_city_ground() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "CityGround"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(220, 220)
+	plane.size = Vector2(240, 240)
 	ground.mesh = plane
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.20, 0.25, 0.27)
-	material.roughness = 0.95
+	material.albedo_color = Color("#a9b49b")
+	material.roughness = 1.0
 	ground.material_override = material
-	ground.position.y = -0.15
+	ground.position.y = -0.2
 	city_root.add_child(ground)
 
 func _create_camera() -> void:
@@ -95,19 +95,9 @@ func _create_road(at: Vector3, dimensions: Vector3) -> void:
 	city_root.add_child(road)
 
 func _create_districts() -> void:
-	_create_road(Vector3(0, 0.01, 0), Vector3(210, 0.08, 7))
-	_create_road(Vector3(0, 0.02, 0), Vector3(7, 0.08, 210))
-	var specs := [
-		["commercial","COMMERCIAL DISTRICT",Vector3(0,0,0),Color(0.30,0.57,0.78)],
-		["restaurants","RESTAURANT DISTRICT",Vector3(34,0,0),Color(0.82,0.48,0.24)],
-		["industrial","INDUSTRIAL DISTRICT",Vector3(-34,0,0),Color(0.48,0.62,0.43)],
-		["logistics","LOGISTICS DISTRICT",Vector3(-78,0,0),Color(0.34,0.60,0.60)],
-		["real_estate","REAL ESTATE DISTRICT",Vector3(78,0,0),Color(0.70,0.62,0.40)],
-		["technology","TECHNOLOGY DISTRICT",Vector3(0,0,54),Color(0.30,0.52,0.78)],
-		["financial","FINANCIAL DISTRICT",Vector3(0,0,-54),Color(0.68,0.56,0.30)]
-	]
-	for spec in specs:
-		_create_district(str(spec[0]),str(spec[1]),spec[2],spec[3])
+	var builder_script = preload("res://scripts/city_asset_builder.gd")
+	var builder = builder_script.new()
+	builder.build_infrastructure(city_root, GameState)
 
 func _create_district(id: String, title: String, origin: Vector3, tint: Color) -> void:
 	var unlocked: bool = GameState.is_district_unlocked(id)
@@ -141,38 +131,9 @@ func _create_district(id: String, title: String, origin: Vector3, tint: Color) -
 		city_root.add_child(block)
 
 func _create_business_buildings() -> void:
-	for business_id in BUSINESS_DATA:
-		var spec: Dictionary = BUSINESS_DATA[business_id]
-		var building := StaticBody3D.new()
-		building.name = "Business_" + business_id
-		building.set_meta("business_id", business_id)
-		building.input_ray_pickable = true
-		var mesh_instance := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(7.0, 6.0, 7.0)
-		mesh_instance.mesh = box
-		var material := StandardMaterial3D.new()
-		var owned: bool = bool(GameState.businesses[business_id].owned)
-		material.albedo_color = spec.color if owned else spec.color.darkened(0.55)
-		material.roughness = 0.68
-		mesh_instance.material_override = material
-		mesh_instance.position.y = 3.0
-		building.add_child(mesh_instance)
-		var collision := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(7,6,7)
-		collision.shape = shape
-		collision.position.y = 3.0
-		building.add_child(collision)
-		building.position = spec.position
-		city_root.add_child(building)
-		var label := Label3D.new()
-		label.text = spec.title
-		label.font_size = 28
-		label.position = spec.position + Vector3(0,8,0)
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.modulate = Color(0.96,0.95,0.89)
-		city_root.add_child(label)
+	var builder_script = preload("res://scripts/city_asset_builder.gd")
+	var builder = builder_script.new()
+	builder.build_businesses(city_root, GameState, BUSINESS_DATA)
 
 func _create_hud() -> void:
 	hud_layer = CanvasLayer.new()
