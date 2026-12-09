@@ -64,13 +64,13 @@ func _build_roads(root: Node3D) -> void:
 
 func _build_districts(root: Node3D, state: Node) -> void:
 	var specs := [
-		["commercial","COMMERCIAL",Vector3(0,0,0),Color("#5d9bb2")],
-		["restaurants","FOOD & LEISURE",Vector3(34,0,0),Color("#d58b54")],
-		["industrial","INDUSTRIAL",Vector3(-34,0,0),Color("#82966b")],
-		["logistics","LOGISTICS",Vector3(-78,0,0),Color("#5eaaa3")],
-		["real_estate","REAL ESTATE",Vector3(78,0,0),Color("#c7a96d")],
-		["technology","TECHNOLOGY",Vector3(0,0,54),Color("#779bc7")],
-		["financial","FINANCIAL",Vector3(0,0,-54),Color("#b49a65")]
+		["commercial","الحي التجاري",Vector3(0,0,0),Color("#5d9bb2")],
+		["restaurants","المطاعم والترفيه",Vector3(34,0,0),Color("#d58b54")],
+		["industrial","الحي الصناعي",Vector3(-34,0,0),Color("#82966b")],
+		["logistics","الخدمات اللوجستية",Vector3(-78,0,0),Color("#5eaaa3")],
+		["real_estate","العقارات",Vector3(78,0,0),Color("#c7a96d")],
+		["technology","التقنية",Vector3(0,0,54),Color("#779bc7")],
+		["financial","الحي المالي",Vector3(0,0,-54),Color("#b49a65")]
 	]
 	for spec in specs:
 		var id := str(spec[0])
@@ -81,7 +81,7 @@ func _build_districts(root: Node3D, state: Node) -> void:
 		_box(root,"DistrictInset_"+id,Vector3(26,0.08,26),origin+Vector3(0,0.2,0),Color("#c8c3ad") if unlocked else Color("#777b78"))
 		var sign := Label3D.new()
 		sign.name = "DistrictSign_"+id
-		sign.text = str(spec[1]) if unlocked else "LOCKED • "+str(spec[1])
+		sign.text = str(spec[1]) if unlocked else "مغلق • "+str(spec[1])
 		sign.font_size = 38
 		sign.position = origin+Vector3(0,10.5,-15)
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
