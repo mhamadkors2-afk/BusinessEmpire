@@ -454,11 +454,42 @@ func _refresh_district_visual(id: String) -> void:
 	if pad != null:
 		var mat := pad.material_override as StandardMaterial3D
 		mat.albedo_color = Color(0.24,0.32,0.34)
+	var inset := city_root.get_node_or_null("DistrictInset_" + id) as MeshInstance3D
+	if inset != null:
+		var inset_mat := inset.material_override as StandardMaterial3D
+		inset_mat.albedo_color = Color("#c8c3ad")
+	var sign := city_root.get_node_or_null("DistrictSign_" + id) as Label3D
+	if sign != null:
+		sign.text = _district_name(id)
+	for i in range(3):
+		var backdrop := city_root.get_node_or_null("Backdrop_%s_%d" % [id, i]) as MeshInstance3D
+		if backdrop != null:
+			var backdrop_mat := backdrop.material_override as StandardMaterial3D
+			backdrop_mat.albedo_color = Color("#8296a0")
 
 func _show_notice(message: String) -> void:
 	if notice_label == null:
 		return
-	notice_label.text = message
+	var localized := message
+	if message.begins_with("Mission ready: "):
+		localized = "مهمة جاهزة: " + message.trim_prefix("Mission ready: ")
+	elif message.begins_with("Offline earnings: "):
+		localized = "أرباح أثناء الغياب: " + message.trim_prefix("Offline earnings: ")
+	elif message == "Manager appointed":
+		localized = "تم تعيين المدير"
+	elif message == "Investment purchased":
+		localized = "تم شراء الاستثمار"
+	elif message == "Mission reward claimed":
+		localized = "تم استلام مكافأة المهمة"
+	elif message.begins_with("Acquired "):
+		localized = "تم الاستحواذ على نشاط تجاري"
+	elif message.begins_with("Upgraded "):
+		localized = "تم تطوير النشاط التجاري"
+	elif message.begins_with("Hired "):
+		localized = "تم تعيين موظف جديد"
+	elif message.begins_with("Unlocked "):
+		localized = "تم فتح حي جديد"
+	notice_label.text = localized
 	notice_panel.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
