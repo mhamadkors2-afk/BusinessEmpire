@@ -92,7 +92,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh --version
-          gh release create "android-build-${GITHUB_RUN_NUMBER}" build/BusinessEmpire.apk \\
-            --title "Business Empire Android build ${GITHUB_RUN_NUMBER}" \\
-            --notes "Automated debug APK built from commit ${GITHUB_SHA}. Install on Android ARM64 devices." \\
-            --prerelease
+          gh release create "android-build-${GITHUB_RUN_NUMBER}" build/BusinessEmpire.apk --title "Business Empire Android build ${GITHUB_RUN_NUMBER}" --notes "Automated debug APK built from commit ${GITHUB_SHA}. Install on Android ARM64 devices." --prerelease
