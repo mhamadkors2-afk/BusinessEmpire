@@ -469,38 +469,38 @@ func _add_separator() -> void:
 
 func _purchase_business(id: String) -> void:
 	if GameState.purchase_business(id):
-		_show_notice("تم شراء النشاط")
+		_show_notice(_t("تم شراء النشاط","Business acquired"))
 		_refresh_building_appearance(id)
 	else:
-		_show_notice("الرصيد غير كافٍ أو الحي مغلق")
+		_show_notice(_t("الرصيد غير كافٍ أو الحي مغلق","Insufficient funds or district locked"))
 
 func _upgrade_business(id: String) -> void:
-	_show_notice("تمت الترقية" if GameState.upgrade_business(id) else "الرصيد غير كافٍ")
+	_show_notice(_t("تمت الترقية","Upgrade complete") if GameState.upgrade_business(id) else _t("الرصيد غير كافٍ","Insufficient funds"))
 
 func _unlock_district(id: String) -> void:
 	if GameState.unlock_district(id):
-		_show_notice("تم فتح الحي")
+		_show_notice(_t("تم فتح الحي","District unlocked"))
 		_refresh_district_visual(id)
 	else:
-		_show_notice("الرصيد غير كافٍ")
+		_show_notice(_t("الرصيد غير كافٍ","Insufficient funds"))
 
 func _hire_employee(business_id: String, role_id: String) -> void:
-	_show_notice("تم تعيين الموظف" if GameState.hire_employee(business_id, role_id) else "تعذر التعيين: تحقق من الرصيد وملكية النشاط")
+	_show_notice(_t("تم تعيين الموظف","Employee hired") if GameState.hire_employee(business_id, role_id) else _t("تعذر التعيين: تحقق من الرصيد وملكية النشاط","Hiring failed: check funds and business ownership"))
 
 func _hire_manager(business_id: String) -> void:
-	_show_notice("تم تعيين المدير" if GameState.hire_manager(business_id) else "تعذر تعيين المدير")
+	_show_notice(_t("تم تعيين المدير","Manager hired") if GameState.hire_manager(business_id) else _t("تعذر تعيين المدير","Could not hire manager"))
 
 func _fire_employee(business_id: String, employee_index: int) -> void:
-	_show_notice("تم إنهاء خدمة الموظف" if GameState.fire_employee(business_id, employee_index) else "تعذر إنهاء الخدمة")
+	_show_notice(_t("تم إنهاء خدمة الموظف","Employee dismissed") if GameState.fire_employee(business_id, employee_index) else _t("تعذر إنهاء الخدمة","Could not dismiss employee"))
 
 func _fire_manager(business_id: String) -> void:
-	_show_notice("تم إنهاء عقد المدير" if GameState.fire_manager(business_id) else "تعذر إنهاء عقد المدير")
+	_show_notice(_t("تم إنهاء عقد المدير","Manager contract terminated") if GameState.fire_manager(business_id) else _t("تعذر إنهاء عقد المدير","Could not terminate manager contract"))
 
 func _buy_share(id: String) -> void:
-	_show_notice("تم شراء الحصة" if GameState.buy_investment(id) else "الرصيد غير كافٍ")
+	_show_notice(_t("تم شراء الحصة","Share purchased") if GameState.buy_investment(id) else _t("الرصيد غير كافٍ","Insufficient funds"))
 
 func _claim_mission(id: String) -> void:
-	_show_notice("تم استلام المكافأة" if GameState.claim_mission(id) else "لم تتحقق شروط المهمة بعد")
+	_show_notice(_t("تم استلام المكافأة","Reward claimed") if GameState.claim_mission(id) else _t("لم تتحقق شروط المهمة بعد","Mission requirements not met"))
 
 func _travel_to_district(id: String) -> void:
 	var positions := {
@@ -546,9 +546,9 @@ func _show_notice(message: String) -> void:
 			if str(GameState.missions[mission_id].title) == mission_name:
 				mission_name = _mission_title(str(mission_id))
 				break
-		localized = "مهمة جاهزة: " + mission_name
+		localized = ("مهمة جاهزة: " if GameState.language == "ar" else "Mission ready: ") + mission_name
 	elif message.begins_with("Offline earnings: "):
-		localized = "أرباح أثناء الغياب: " + message.trim_prefix("Offline earnings: ")
+		localized = _t("أرباح أثناء الغياب: ", "Offline earnings: ") + message.trim_prefix("Offline earnings: ")
 	elif message == "Manager appointed":
 		localized = "تم تعيين المدير"
 	elif message == "Investment purchased":
@@ -563,6 +563,16 @@ func _show_notice(message: String) -> void:
 		localized = "تم تعيين موظف جديد"
 	elif message.begins_with("Unlocked "):
 		localized = "تم فتح حي جديد"
+	if GameState.language == "en":
+		var notice_translations := {
+			"تم شراء النشاط":"Business acquired", "الرصيد غير كافٍ أو الحي مغلق":"Insufficient funds or district locked",
+			"تمت الترقية":"Upgrade complete", "تم فتح الحي":"District unlocked", "الرصيد غير كافٍ":"Insufficient funds",
+			"تم تعيين الموظف":"Employee hired", "تعذر تعيين المدير":"Could not hire manager",
+			"تم إنهاء خدمة الموظف":"Employee dismissed", "تعذر إنهاء الخدمة":"Could not dismiss employee",
+			"تم إنهاء عقد المدير":"Manager contract terminated", "تعذر إنهاء عقد المدير":"Could not terminate manager contract",
+			"تم شراء الحصة":"Share purchased", "تم استلام المكافأة":"Reward claimed", "لم تتحقق شروط المهمة بعد":"Mission requirements not met"
+		}
+		localized = str(notice_translations.get(localized, localized))
 	notice_label.text = localized
 	notice_panel.visible = true
 
