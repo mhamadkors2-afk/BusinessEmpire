@@ -19,6 +19,8 @@ var total_upgrades: int = 0
 var prestige_points: int = 0
 var last_timestamp: int = 0
 var save_accumulator: float = 0.0
+var ui_accumulator: float = 0.0
+var income_fractional: float = 0.0
 var offline_earnings_last_load: int = 0
 
 var districts: Dictionary = {
@@ -69,13 +71,18 @@ func _ready() -> void:
 	load_game()
 
 func _process(delta: float) -> void:
-	var profit_per_second := get_total_profit_per_minute() / 60.0
+	var profit_per_second := float(get_total_profit_per_minute()) / 60.0
 	if profit_per_second > 0.0:
-		var earned := int(profit_per_second * delta)
+		income_fractional += profit_per_second * delta
+		var earned := int(floor(income_fractional))
 		if earned > 0:
+			income_fractional -= float(earned)
 			cash_cents += earned
 			lifetime_earnings_cents += earned
-			state_changed.emit()
+	ui_accumulator += delta
+	if ui_accumulator >= 1.0:
+		ui_accumulator = 0.0
+		state_changed.emit()
 	save_accumulator += delta
 	if save_accumulator >= SAVE_INTERVAL:
 		save_accumulator = 0.0
@@ -89,18 +96,19 @@ func get_total_profit_per_minute() -> int:
 			continue
 		var revenue: int = int(business.revenue) * int(business.level)
 		var expense: int = int(business.expense) * int(business.level)
-		var employee_count: int = int(business.employees)
 		var bonus := 0.0
 		var expense_reduction := 0.0
+		var employee_salary := 0
 		for role_id in employees_by_business.get(business_id, []):
 			var role: Dictionary = employee_roles.get(role_id, {})
 			bonus += float(role.get("revenue_bonus", 0.0))
 			expense_reduction += float(role.get("expense_reduction", 0.0))
+			employee_salary += int(role.get("salary", 0))
 		if business.manager:
 			bonus += 0.12
 		revenue = int(float(revenue) * (1.0 + bonus))
 		expense = int(float(expense) * (1.0 - minf(expense_reduction, 0.4)))
-		expense += employee_count * 1000
+		expense += employee_salary
 		total += revenue - expense
 	for investment_id in investments:
 		var investment: Dictionary = investments[investment_id]
