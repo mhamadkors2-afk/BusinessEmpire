@@ -63,7 +63,7 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/BusinessEmpire.apk
+          godot --headless --verbose --path . --export-debug "Android" build/BusinessEmpire.apk
           test -s build/BusinessEmpire.apk
 
       - name: Upload APK
