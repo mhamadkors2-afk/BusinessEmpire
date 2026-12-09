@@ -34,6 +34,8 @@ func _ready() -> void:
 	GameState.state_changed.connect(_refresh_ui)
 	GameState.notification_requested.connect(_show_notice)
 	_refresh_ui()
+	if GameState.offline_earnings_last_load > 0:
+		status_label.text = "Welcome back • Offline earnings: " + GameState.format_money(GameState.offline_earnings_last_load)
 
 func _create_lighting() -> void:
 	var sun := DirectionalLight3D.new()
@@ -195,6 +197,10 @@ func _create_hud() -> void:
 	status_label = Label.new()
 	status_label.text = "Tap a building to manage it • Drag to rotate"
 	top_layout.add_child(status_label)
+	var currency_button := Button.new()
+	currency_button.text = "Switch USD / EUR"
+	currency_button.pressed.connect(_toggle_currency)
+	top_layout.add_child(currency_button)
 	var tabs := HBoxContainer.new()
 	tabs.position = Vector2(16,150)
 	root.add_child(tabs)
@@ -214,8 +220,13 @@ func _create_hud() -> void:
 	panel.offset_top = 12
 	panel.offset_bottom = -12
 	root.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(scroll)
 	business_panel = VBoxContainer.new()
-	panel.add_child(business_panel)
+	business_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(business_panel)
 	var notice_panel_local := PanelContainer.new()
 	notice_panel_local.anchor_left = 0.5
 	notice_panel_local.anchor_right = 0.5
@@ -229,6 +240,9 @@ func _create_hud() -> void:
 	notice_panel_local.add_child(notice_label)
 	notice_panel = notice_panel_local
 	notice_panel.visible = false
+
+func _toggle_currency() -> void:
+	GameState.set_currency("EUR" if GameState.selected_currency == "USD" else "USD")
 
 func _open_tab(tab_name: String) -> void:
 	active_tab = tab_name
