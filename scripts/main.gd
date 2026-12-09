@@ -40,18 +40,37 @@ func _ready() -> void:
 func _create_lighting() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-52, -32, 0)
-	sun.light_energy = 1.15
+	sun.rotation_degrees = Vector3(-48, -32, 0)
+	sun.light_color = Color("#fff0d6")
+	sun.light_energy = 1.1
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 115.0
+	sun.shadow_bias = 0.045
 	add_child(sun)
 	var world_environment := WorldEnvironment.new()
+	world_environment.name = "CityEnvironment"
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
-	environment.sky = Sky.new()
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#477da5")
+	sky_material.sky_horizon_color = Color("#c5d5d8")
+	sky_material.ground_bottom_color = Color("#66756b")
+	sky_material.ground_horizon_color = Color("#c0c5b2")
+	sky_material.sun_angle_max = 18.0
+	sky.sky_material = sky_material
+	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.69, 0.78)
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_color = Color("#aabecb")
+	environment.ambient_light_energy = 0.72
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("#b7c9ce")
+	environment.fog_density = 0.0018
+	environment.fog_sky_affect = 0.35
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.04
+	environment.adjustment_saturation = 1.08
 	world_environment.environment = environment
 	add_child(world_environment)
 
