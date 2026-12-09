@@ -37,10 +37,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		if touch_positions.size() >= 2:
 			var previous_distance := _touch_distance(event.index, event.position, true)
+			var previous_midpoint := _touch_midpoint(event.index, event.position, true)
 			touch_positions[event.index] = event.position
 			var current_distance := _touch_distance(event.index, event.position, false)
+			var current_midpoint := _touch_midpoint(event.index, event.position, false)
 			if previous_distance > 0.0 and current_distance > 0.0:
 				zoom((previous_distance - current_distance) * 0.035)
+			var midpoint_delta := current_midpoint - previous_midpoint
+			var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+			var forward := Vector3(sin(yaw), 0.0, cos(yaw))
+			target += (-right * midpoint_delta.x + forward * midpoint_delta.y) * distance * 0.0018
+			_update_camera()
 		else:
 			touch_positions[event.index] = event.position
 			yaw -= event.relative.x * drag_sensitivity
@@ -71,6 +78,17 @@ func _touch_distance(changed_index: int, changed_position: Vector2, use_previous
 	if positions.size() < 2:
 		return 0.0
 	return positions[0].distance_to(positions[1])
+
+func _touch_midpoint(changed_index: int, changed_position: Vector2, use_previous: bool) -> Vector2:
+	var positions: Array[Vector2] = []
+	for key in touch_positions:
+		if int(key) == changed_index:
+			positions.append(touch_positions[key] if use_previous else changed_position)
+		else:
+			positions.append(touch_positions[key])
+	if positions.size() < 2:
+		return Vector2.ZERO
+	return (positions[0] + positions[1]) * 0.5
 
 func move_direction(direction: Vector2, delta: float = 0.25) -> void:
 	if direction.length_squared() > 0.0:
