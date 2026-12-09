@@ -383,7 +383,6 @@ func _apply_save(data: Dictionary) -> void:
 	if data.get("missions") is Dictionary:
 		missions = _merge_saved_dictionary(missions, data.missions)
 	mission_ready_notified.clear()
-	_check_missions()
 
 func _merge_saved_dictionary(defaults: Dictionary, saved: Dictionary) -> Dictionary:
 	var merged := defaults.duplicate(true)
