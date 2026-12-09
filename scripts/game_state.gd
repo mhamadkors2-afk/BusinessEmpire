@@ -12,6 +12,7 @@ const SAVE_INTERVAL := 10.0
 var cash_cents: int = 1000000
 var eur_cents: int = 0
 var selected_currency: String = "USD"
+var language: String = "ar"
 var player_level: int = 1
 var lifetime_earnings_cents: int = 0
 var total_businesses_bought: int = 0
@@ -336,6 +337,12 @@ func set_currency(code: String) -> void:
 		selected_currency = code
 		state_changed.emit()
 
+func set_language(code: String) -> void:
+	if code in ["ar", "en"] and language != code:
+		language = code
+		save_game()
+		state_changed.emit()
+
 func save_game() -> void:
 	last_timestamp = int(Time.get_unix_time_from_system())
 	var data := {
@@ -343,6 +350,7 @@ func save_game() -> void:
 		"cash_cents": cash_cents,
 		"eur_cents": eur_cents,
 		"selected_currency": selected_currency,
+		"language": language,
 		"player_level": player_level,
 		"lifetime_earnings_cents": lifetime_earnings_cents,
 		"total_businesses_bought": total_businesses_bought,
@@ -399,6 +407,9 @@ func _apply_save(data: Dictionary) -> void:
 	cash_cents = int(data.get("cash_cents", cash_cents))
 	eur_cents = int(data.get("eur_cents", 0))
 	selected_currency = str(data.get("selected_currency", "USD"))
+	language = str(data.get("language", "ar"))
+	if language not in ["ar", "en"]:
+		language = "ar"
 	player_level = int(data.get("player_level", 1))
 	lifetime_earnings_cents = int(data.get("lifetime_earnings_cents", 0))
 	total_businesses_bought = int(data.get("total_businesses_bought", 0))
